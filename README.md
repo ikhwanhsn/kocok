@@ -1,5 +1,7 @@
 # KOCOK
 
+[![CI](https://github.com/ikhwanhsn/kocok/actions/workflows/ci.yml/badge.svg)](https://github.com/ikhwanhsn/kocok/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) [![Solana Devnet](https://img.shields.io/badge/Solana-Devnet-9945FF)](https://explorer.solana.com/address/F8eSDVcr233fHdzkENbfoBpoWPXyeMGvNJd7n86DNY7c?cluster=devnet)
+
 **Arisan, Tanpa Perlu Sekadar Percaya.**
 
 Transparent digital arisan for Indonesian communities — Next.js app, PostgreSQL, and a Solana Anchor program (Devnet). Settlement is **USDC-only** (6-decimal base units).
@@ -49,6 +51,7 @@ Deployed on Devnet. `KOCOK_PROGRAM_ID` / `NEXT_PUBLIC_KOCOK_PROGRAM_ID` match th
 ## Setup
 
 ```bash
+git clone https://github.com/ikhwanhsn/kocok.git && cd kocok
 cp .env.example .env
 # Fill DATABASE_URL, AUTH_SECRET, CRON_SECRET
 npm install
