@@ -1,8 +1,11 @@
+import { connection } from "next/server";
 import { prisma } from "@/server/db/prisma";
 import { getEnv } from "@/server/env";
 import { jsonError, jsonOk } from "@/server/http/response";
 
 export async function GET() {
+  // Health must reflect live DB status, never a build-time snapshot.
+  await connection();
   try {
     await prisma.$queryRaw`SELECT 1`;
     const env = getEnv();

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Typecheck, lint, test, build
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      # Without DATABASE_URL / target/deploy/kocok.so, the DB-backed and
+      # LiteSVM program suites skip themselves; everything else runs.
+      - run: npm test
+      - run: npm run build
+        env:
+          # Placeholders so server env validation passes; nothing is contacted.
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          AUTH_SECRET: ci-only-auth-secret-not-used-anywhere-000000
+          CRON_SECRET: ci-only-cron-secret
+          KOCOK_PROGRAM_ID: F8eSDVcr233fHdzkENbfoBpoWPXyeMGvNJd7n86DNY7c
+          NEXT_PUBLIC_KOCOK_PROGRAM_ID: F8eSDVcr233fHdzkENbfoBpoWPXyeMGvNJd7n86DNY7c

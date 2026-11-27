@@ -21,6 +21,7 @@ import {
 import { fromWorkspace, LiteSVMProvider } from "anchor-litesvm";
 import { Clock, FailedTransactionMetadata, LiteSVM } from "litesvm";
 import { describe, expect, it } from "vitest";
+import { existsSync } from "fs";
 import path from "path";
 import idl from "../../target/idl/kocok.json";
 
@@ -243,7 +244,11 @@ function setupEnv() {
   return { svm, provider, program, organizer, members, outsider };
 }
 
-describe("kocok arisan program (LiteSVM)", () => {
+// Requires the compiled program (`anchor build` → target/deploy/kocok.so),
+// which is not committed. Skipped when the binary is absent (e.g. CI).
+const programBinary = path.resolve(__dirname, "../../target/deploy/kocok.so");
+
+describe.skipIf(!existsSync(programBinary))("kocok arisan program (LiteSVM)", () => {
   it("happy path: 4 members, 4 rounds, each wins once, vault ends at 0", async () => {
     const { svm, program, organizer, members } = setupEnv();
     const mint = await createTestUsdcMint(svm, organizer);

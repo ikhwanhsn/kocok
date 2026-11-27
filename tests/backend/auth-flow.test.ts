@@ -3,7 +3,8 @@ import bcrypt from "bcryptjs";
 import { AuthProvider } from "@prisma/client";
 import { prisma } from "@/server/db/prisma";
 
-describe("auth user persistence", () => {
+// Needs a real Postgres; skipped when DATABASE_URL is not set (e.g. CI).
+describe.skipIf(!process.env.DATABASE_URL)("auth user persistence", () => {
   const email = `vitest_${Date.now()}@kocok.test`;
 
   beforeAll(() => {
