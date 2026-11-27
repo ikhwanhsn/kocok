@@ -1,26 +1,160 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --kocok-primary: #145c43;
+  --kocok-primary-dark: #103e30;
+  --kocok-mint: #e6f3ec;
+  --kocok-bg: #f8f8f4;
+  --kocok-surface: #ffffff;
+  --kocok-text: #17231d;
+  --kocok-text-secondary: #77847c;
+  --kocok-border: #e8ece8;
+  --kocok-success: #22865b;
+  --kocok-warning: #d99b36;
+  --kocok-danger: #d9534f;
+  --background: var(--kocok-bg);
+  --foreground: var(--kocok-text);
+  --radius: 0.75rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--kocok-primary);
+  --color-primary-dark: var(--kocok-primary-dark);
+  --color-mint: var(--kocok-mint);
+  --color-surface: var(--kocok-surface);
+  --color-muted: var(--kocok-text-secondary);
+  --color-border: var(--kocok-border);
+  --color-success: var(--kocok-success);
+  --color-warning: var(--kocok-warning);
+  --color-danger: var(--kocok-danger);
+  --font-sans: var(--font-jakarta);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--kocok-border);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--kocok-bg);
+  color: var(--kocok-text);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--kocok-mint);
+  color: var(--kocok-primary-dark);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes draw-shuffle {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes winner-reveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(12px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes voice-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--kocok-primary) 35%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 16px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.45s ease-out both;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 2.4s linear infinite;
+}
+
+.animate-draw-shuffle {
+  animation: draw-shuffle 0.35s ease-in-out infinite;
+}
+
+.animate-winner-reveal {
+  animation: winner-reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-voice-ring {
+  animation: voice-ring 1.4s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-pulse-soft,
+  .animate-spin-slow,
+  .animate-draw-shuffle,
+  .animate-winner-reveal,
+  .animate-voice-ring {
+    animation: none;
+  }
 }

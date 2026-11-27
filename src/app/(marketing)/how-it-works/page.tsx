@@ -1,0 +1,183 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import {
+  ArrowRight,
+  BadgeCheck,
+  ClipboardList,
+  Eye,
+  Handshake,
+  LineChart,
+  Shuffle,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export const metadata: Metadata = {
+  title: "Cara Kerja",
+  description:
+    "Pelajari alur KOCOK: dari membuat arisan, mencatat iuran, hingga pengundian yang dapat diverifikasi.",
+};
+
+const phases = [
+  {
+    icon: ClipboardList,
+    title: "Atur arisan",
+    description:
+      "Pengurus menetapkan nama arisan, nilai iuran, jumlah anggota, dan frekuensi pengundian. Semua peserta melihat aturan yang sama sebelum bergabung.",
+  },
+  {
+    icon: Users,
+    title: "Undang & verifikasi anggota",
+    description:
+      "Bagikan tautan undangan. Anggota mendaftar, melengkapi profil, dan diterima oleh pengurus. Daftar peserta tetap terpusat — tidak tersebar di banyak chat.",
+  },
+  {
+    icon: Wallet,
+    title: "Kontribusi tercatat",
+    description:
+      "Setiap pembayaran (atau konfirmasi dalam demo) masuk ke riwayat periode. Dashboard menampilkan siapa sudah bayar dan total kolektif secara real-time.",
+  },
+  {
+    icon: Shuffle,
+    title: "Jalankan pengundian",
+    description:
+      "Saat syarat periode terpenuhi, pengundian dijalankan. Mekanisme dirancang agar hasil dapat diaudit dan disimpan untuk referensi anggota.",
+  },
+  {
+    icon: BadgeCheck,
+    title: "Distribusi & laporan",
+    description:
+      "Pemenang periode dicatat, notifikasi dikirim, dan ringkasan tersedia untuk semua anggota. Pengurus tidak perlu menyusun laporan manual.",
+  },
+];
+
+const roles = [
+  {
+    title: "Pengurus",
+    items: [
+      "Membuat dan mengelola pengaturan arisan",
+      "Menyetujui anggota baru",
+      "Memicu pengundian saat periode siap",
+      "Melihat log aktivitas lengkap",
+    ],
+  },
+  {
+    title: "Anggota",
+    items: [
+      "Melihat status iuran sendiri dan kolektif",
+      "Menerima pengingat jadwal",
+      "Mengakses riwayat pengundian",
+      "Berpartisipasi tanpa ketergantungan pada chat",
+    ],
+  },
+];
+
+export default function HowItWorksPage() {
+  return (
+    <>
+      <section className="border-b border-border bg-mint/30">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+          <p className="text-sm font-semibold text-primary">Cara Kerja</p>
+          <h1 className="mt-2 max-w-2xl text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+            Dari undangan hingga pengundian — dalam satu alur
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg text-muted leading-relaxed">
+            KOCOK menyatukan aturan, pembayaran, dan pengundian arisan agar
+            setiap anggota bisa memverifikasi fakta — tanpa drama di grup WhatsApp.
+          </p>
+        </div>
+      </section>
+
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+          <h2 className="text-2xl font-bold text-foreground">
+            Lima fase operasional
+          </h2>
+          <p className="mt-2 max-w-xl text-muted">
+            Alur ini berlaku untuk arisan berkala dengan periode tetap — pola
+            yang paling umum di komunitas Indonesia.
+          </p>
+          <ol className="mt-12 space-y-0">
+            {phases.map((phase, index) => (
+              <li
+                key={phase.title}
+                className="relative flex gap-6 border-l border-border pb-12 pl-8 last:pb-0"
+              >
+                <span
+                  className="absolute -left-3 top-0 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-white"
+                  aria-hidden
+                >
+                  {index + 1}
+                </span>
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-mint">
+                  <phase.icon className="h-6 w-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-foreground">
+                    {phase.title}
+                  </h3>
+                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+                    {phase.description}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="border-b border-border bg-surface">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+          <div className="grid gap-10 lg:grid-cols-2">
+            {roles.map((role) => (
+              <div
+                key={role.title}
+                className="rounded-2xl border border-border bg-background p-8"
+              >
+                <div className="flex items-center gap-3">
+                  {role.title === "Pengurus" ? (
+                    <Handshake className="h-5 w-5 text-primary" />
+                  ) : (
+                    <Eye className="h-5 w-5 text-primary" />
+                  )}
+                  <h3 className="text-xl font-semibold">{role.title}</h3>
+                </div>
+                <ul className="mt-5 space-y-3 text-sm text-muted">
+                  {role.items.map((item) => (
+                    <li key={item} className="flex gap-2 text-foreground">
+                      <LineChart className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-primary">
+        <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-16 text-center sm:px-6">
+          <h2 className="text-2xl font-bold text-white sm:text-3xl">
+            Coba alurnya dengan arisan demo
+          </h2>
+          <p className="mt-3 max-w-md text-white/85">
+            Daftar gratis, buat arisan, dan ajak anggota melihat transparansi
+            dari periode pertama.
+          </p>
+          <Button
+            size="lg"
+            className="mt-8 bg-white text-primary hover:bg-mint"
+            asChild
+          >
+            <Link href="/register">
+              Mulai Arisan
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+      </section>
+    </>
+  );
+}

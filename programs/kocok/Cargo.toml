@@ -1,0 +1,23 @@
+[package]
+name = "kocok"
+version = "0.1.0"
+description = "KOCOK rotating arisan vault (deterministic turn_order; Switchboard VRF on roadmap)"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "kocok"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+default = []
+
+[dependencies]
+anchor-lang = "0.31.1"
+anchor-spl = "0.31.1"
+
+[package.metadata.solana]
+tools-version = "v1.54"
