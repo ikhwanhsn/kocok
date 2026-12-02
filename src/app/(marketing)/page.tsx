@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { HeroMockup } from "@/components/marketing/hero-mockup";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 const trustItems = [
   { label: "Transparansi di setiap transaksi", icon: FileCheck2 },
@@ -101,9 +100,8 @@ const features = [
   {
     title: "Smart Escrow",
     description:
-      "Dana kolektif ditahan sampai syarat periode terpenuhi — kemampuan demo untuk rilis mendatang.",
+      "Iuran dan jaminan disimpan di vault program Solana — bukan di rekening pengurus — dan hanya keluar ke pemenang sesuai aturan on-chain.",
     icon: HandCoins,
-    upcoming: true,
   },
   {
     title: "Voice Announcements",
@@ -306,14 +304,6 @@ export default function HomePage() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-mint">
                   <feature.icon className="h-5 w-5 text-primary" />
                 </div>
-                {feature.upcoming ? (
-                  <Badge
-                    variant="outline"
-                    className="shrink-0 border-primary/30 text-primary"
-                  >
-                    Segera
-                  </Badge>
-                ) : null}
               </div>
               <h3 className="mt-4 font-semibold text-foreground">
                 {feature.title}
@@ -378,9 +368,8 @@ export default function HomePage() {
             jaminan kelayakan kredit, dan tidak diakui oleh bank.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Dalam versi demo ini, perhitungan menggunakan data tiruan. Fitur
-            produksi akan menyesuaikan kebijakan privasi dan persetujuan
-            anggota.
+            Skor dihitung otomatis dari setoran yang sudah terkonfirmasi
+            on-chain — tidak bisa diubah manual oleh pengurus maupun tim KOCOK.
           </p>
         </div>
       </div>

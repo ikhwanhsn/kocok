@@ -33,28 +33,36 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <h4 className="text-sm font-semibold">Kontak</h4>
+          <h4 className="text-sm font-semibold">Proyek</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted">
-            <li>hello@kocok.id</li>
-            <li>Semarang, Jawa Tengah</li>
             <li>
               <a
-                href="https://twitter.com"
+                href="https://github.com/ikhwanhsn/kocok"
                 className="hover:text-foreground"
                 target="_blank"
                 rel="noreferrer"
               >
-                X / Twitter
+                GitHub (open source)
               </a>
             </li>
             <li>
               <a
-                href="https://instagram.com"
+                href="https://explorer.solana.com/address/F8eSDVcr233fHdzkENbfoBpoWPXyeMGvNJd7n86DNY7c?cluster=devnet"
                 className="hover:text-foreground"
                 target="_blank"
                 rel="noreferrer"
               >
-                Instagram
+                Program di Solana Explorer
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://github.com/ikhwanhsn/kocok/issues"
+                className="hover:text-foreground"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Laporkan masalah
               </a>
             </li>
           </ul>
@@ -63,7 +71,7 @@ export function SiteFooter() {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© 2026 KOCOK. Semua hak dilindungi.</p>
-          <p>Frontend demo — belum terhubung ke server produksi.</p>
+          <p>Berjalan di Solana Devnet · USDC uji coba, tanpa uang sungguhan.</p>
         </div>
       </div>
     </footer>

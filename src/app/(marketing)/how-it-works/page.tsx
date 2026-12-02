@@ -36,7 +36,7 @@ const phases = [
     icon: Wallet,
     title: "Kontribusi tercatat",
     description:
-      "Setiap pembayaran (atau konfirmasi dalam demo) masuk ke riwayat periode. Dashboard menampilkan siapa sudah bayar dan total kolektif secara real-time.",
+      "Setiap setoran USDC dikirim ke vault program dan diverifikasi lewat RPC Solana sebelum masuk ke riwayat periode. Dashboard menampilkan siapa sudah bayar dan total kolektif secara real-time.",
   },
   {
     icon: Shuffle,
@@ -160,7 +160,7 @@ export default function HowItWorksPage() {
       <section className="bg-primary">
         <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-16 text-center sm:px-6">
           <h2 className="text-2xl font-bold text-white sm:text-3xl">
-            Coba alurnya dengan arisan demo
+            Mulai arisan pertama Anda
           </h2>
           <p className="mt-3 max-w-md text-white/85">
             Daftar gratis, buat arisan, dan ajak anggota melihat transparansi

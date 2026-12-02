@@ -21,7 +21,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/store/auth-store";
@@ -30,26 +29,6 @@ import { apiFetch } from "@/lib/api-client";
 import type { User } from "@/types/user";
 import { formatDateShort } from "@/lib/formatters/date";
 import { UsdcTopUpPanel } from "@/components/wallet/usdc-topup";
-
-const NOTIF_PREFS_KEY = "kocok_notif_prefs";
-
-type NotifPrefs = {
-  paymentReminders: boolean;
-  drawAnnouncements: boolean;
-  groupInvites: boolean;
-  groupUpdates: boolean;
-  voiceAnnouncements: boolean;
-  emailDigest: boolean;
-};
-
-const defaultNotifPrefs: NotifPrefs = {
-  paymentReminders: true,
-  drawAnnouncements: true,
-  groupInvites: true,
-  groupUpdates: true,
-  voiceAnnouncements: true,
-  emailDigest: false,
-};
 
 type ProfileForm = {
   name: string;
@@ -65,17 +44,6 @@ function loadProfile(user?: { name: string; email: string; phone?: string; locat
     phone: user?.phone ?? "",
     location: user?.location ?? "",
   };
-}
-
-function loadNotifPrefs(): NotifPrefs {
-  if (typeof window === "undefined") return defaultNotifPrefs;
-  try {
-    const raw = localStorage.getItem(NOTIF_PREFS_KEY);
-    if (!raw) return defaultNotifPrefs;
-    return { ...defaultNotifPrefs, ...(JSON.parse(raw) as Partial<NotifPrefs>) };
-  } catch {
-    return defaultNotifPrefs;
-  }
 }
 
 function truncateAddress(addr?: string) {
@@ -97,7 +65,6 @@ export default function SettingsPage() {
       return typeof updater === "function" ? updater(base) : updater;
     });
   };
-  const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>(() => loadNotifPrefs());
   const [saving, setSaving] = useState(false);
 
   const [walletConnected, setWalletConnected] = useState(false);
@@ -147,9 +114,6 @@ export default function SettingsPage() {
       }
       setProfileDraft(null);
       setProfilePublic(null);
-      if (typeof window !== "undefined") {
-        localStorage.setItem(NOTIF_PREFS_KEY, JSON.stringify(notifPrefs));
-      }
       toast.success("Pengaturan disimpan");
     } catch (error) {
       toast.error(
@@ -202,7 +166,7 @@ export default function SettingsPage() {
   return (
     <PageShell
       title="Pengaturan"
-      description="Kelola profil, notifikasi, keamanan, dan dompet Solana Anda."
+      description="Kelola profil, keamanan, dan dompet Solana Anda."
     >
       <div className="mx-auto max-w-3xl space-y-6 animate-fade-in pb-8">
         <Card>
@@ -273,66 +237,6 @@ export default function SettingsPage() {
               Untuk mengubah kata sandi di produksi, gunakan alur reset aman.
               Halaman ini tidak menampilkan atau menyimpan frasa pemulihan.
             </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Preferensi notifikasi</CardTitle>
-            <CardDescription>
-              Pilih jenis pemberitahuan yang ingin Anda terima.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <PrefSwitch
-              label="Pengingat pembayaran"
-              description="Jatuh tempo iuran dan tagihan tertunggak."
-              checked={notifPrefs.paymentReminders}
-              onCheckedChange={(v) =>
-                setNotifPrefs((p) => ({ ...p, paymentReminders: v }))
-              }
-            />
-            <PrefSwitch
-              label="Pengumuman pengundian"
-              description="Jadwal dan hasil pengundian on-chain."
-              checked={notifPrefs.drawAnnouncements}
-              onCheckedChange={(v) =>
-                setNotifPrefs((p) => ({ ...p, drawAnnouncements: v }))
-              }
-            />
-            <PrefSwitch
-              label="Undangan grup"
-              description="Undangan bergabung dari teman atau penyelenggara."
-              checked={notifPrefs.groupInvites}
-              onCheckedChange={(v) =>
-                setNotifPrefs((p) => ({ ...p, groupInvites: v }))
-              }
-            />
-            <PrefSwitch
-              label="Pembaruan grup"
-              description="Anggota baru, perubahan aturan, dan aktivitas grup."
-              checked={notifPrefs.groupUpdates}
-              onCheckedChange={(v) =>
-                setNotifPrefs((p) => ({ ...p, groupUpdates: v }))
-              }
-            />
-            <PrefSwitch
-              label="Pengumuman suara"
-              description="Pengumuman pemenang dalam bentuk suara (Bahasa Indonesia)."
-              checked={notifPrefs.voiceAnnouncements}
-              onCheckedChange={(v) =>
-                setNotifPrefs((p) => ({ ...p, voiceAnnouncements: v }))
-              }
-            />
-            <Separator />
-            <PrefSwitch
-              label="Ringkasan email mingguan"
-              description="Laporan singkat aktivitas arisan via email (segera hadir)."
-              checked={notifPrefs.emailDigest}
-              onCheckedChange={(v) =>
-                setNotifPrefs((p) => ({ ...p, emailDigest: v }))
-              }
-            />
           </CardContent>
         </Card>
 

@@ -142,21 +142,24 @@ export default function SecurityPage() {
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
           <div className="rounded-2xl border border-border bg-mint/30 p-6 sm:p-8">
             <h2 className="text-lg font-semibold text-foreground">
-              Catatan demo
+              Status rilis
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Versi yang Anda lihat saat ini adalah frontend demo dengan data
-              tiruan. Belum terhubung ke infrastruktur pembayaran atau dompet
-              produksi. Smart Escrow dan integrasi finansial penuh akan
-              mengikuti standar kepatuhan yang berlaku di Indonesia.
+              KOCOK saat ini berjalan di Solana Devnet dengan USDC uji coba —
+              tidak ada uang sungguhan yang dipertaruhkan. Program on-chain
+              bersifat open source dan dapat diperiksa siapa pun. Audit keamanan
+              independen akan dilakukan sebelum peluncuran di Mainnet.
             </p>
             <p className="mt-3 text-sm leading-relaxed text-muted">
-              Jika Anda menemukan celah keamanan, hubungi{" "}
+              Jika Anda menemukan celah keamanan, laporkan secara privat
+              melalui{" "}
               <a
-                href="mailto:security@kocok.id"
+                href="https://github.com/ikhwanhsn/kocok/security/advisories/new"
                 className="font-medium text-primary hover:underline"
+                target="_blank"
+                rel="noreferrer"
               >
-                security@kocok.id
+                GitHub Security Advisory
               </a>
               .
             </p>
