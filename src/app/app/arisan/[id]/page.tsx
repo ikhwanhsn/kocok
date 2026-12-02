@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/dashboard/page-shell";
-import { DemoBadge } from "@/components/shared/demo-badge";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -543,7 +542,6 @@ export default function ArisanDetailPage() {
                           ) : (
                             <Badge variant="warning">Menunggu verifikasi</Badge>
                           )}
-                          <DemoBadge />
                         </div>
                       </div>
                       <TxCopyButton

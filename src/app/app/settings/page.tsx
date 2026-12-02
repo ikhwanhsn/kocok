@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/dashboard/page-shell";
-import { DemoBadge } from "@/components/shared/demo-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -27,10 +26,11 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/store/auth-store";
 import { blockchainService } from "@/services";
+import { apiFetch } from "@/lib/api-client";
+import type { User } from "@/types/user";
 import { formatDateShort } from "@/lib/formatters/date";
 import { UsdcTopUpPanel } from "@/components/wallet/usdc-topup";
 
-const PROFILE_KEY = "kocok_profile_overrides";
 const NOTIF_PREFS_KEY = "kocok_notif_prefs";
 
 type NotifPrefs = {
@@ -59,20 +59,12 @@ type ProfileForm = {
 };
 
 function loadProfile(user?: { name: string; email: string; phone?: string; location: string } | null): ProfileForm {
-  const base = {
+  return {
     name: user?.name ?? "",
     email: user?.email ?? "",
     phone: user?.phone ?? "",
     location: user?.location ?? "",
   };
-  if (typeof window === "undefined") return base;
-  try {
-    const raw = localStorage.getItem(PROFILE_KEY);
-    if (!raw) return base;
-    return { ...base, ...(JSON.parse(raw) as Partial<ProfileForm>) };
-  } catch {
-    return base;
-  }
 }
 
 function loadNotifPrefs(): NotifPrefs {
@@ -94,6 +86,7 @@ function truncateAddress(addr?: string) {
 
 export default function SettingsPage() {
   const authUser = useAuthStore((s) => s.user);
+  const setAuthUser = useAuthStore((s) => s.setUser);
   const [profileDraft, setProfileDraft] = useState<ProfileForm | null>(null);
   const profile = profileDraft ?? loadProfile(authUser);
   const setProfile = (
@@ -109,11 +102,15 @@ export default function SettingsPage() {
 
   const [walletConnected, setWalletConnected] = useState(false);
   const [walletAddress, setWalletAddress] = useState<string | undefined>();
-  const [network, setNetwork] = useState("Solana Devnet (Demo)");
+  const [network, setNetwork] = useState(
+    process.env.NEXT_PUBLIC_SOLANA_CLUSTER === "mainnet-beta"
+      ? "Solana Mainnet"
+      : "Solana Devnet"
+  );
   const [walletLoading, setWalletLoading] = useState(true);
   const [walletBusy, setWalletBusy] = useState(false);
-  const [twoFactor, setTwoFactor] = useState(false);
-  const [profilePublic, setProfilePublic] = useState(true);
+  const [profilePublicDraft, setProfilePublic] = useState<boolean | null>(null);
+  const profilePublic = profilePublicDraft ?? authUser?.profilePublic ?? true;
   const refreshWallet = useCallback(async () => {
     try {
       const status = await blockchainService.getWalletStatus();
@@ -130,16 +127,37 @@ export default function SettingsPage() {
   }, [refreshWallet]);
 
   const saveProfile = async () => {
-    setSaving(true);
-    await new Promise((r) => setTimeout(r, 500));
-    if (typeof window !== "undefined") {
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-      localStorage.setItem(NOTIF_PREFS_KEY, JSON.stringify(notifPrefs));
+    if (profile.name.trim().length < 2) {
+      toast.error("Nama minimal 2 karakter.");
+      return;
     }
-    setSaving(false);
-    toast.success("Pengaturan disimpan", {
-      description: "Perubahan tersimpan secara lokal di perangkat Anda (demo).",
-    });
+    setSaving(true);
+    try {
+      const updated = await apiFetch<User>("/api/users/me", {
+        method: "PATCH",
+        body: JSON.stringify({
+          name: profile.name.trim(),
+          phone: profile.phone.trim(),
+          location: profile.location.trim(),
+          profilePublic,
+        }),
+      });
+      if (authUser) {
+        setAuthUser({ ...authUser, ...updated, skorArisan: authUser.skorArisan });
+      }
+      setProfileDraft(null);
+      setProfilePublic(null);
+      if (typeof window !== "undefined") {
+        localStorage.setItem(NOTIF_PREFS_KEY, JSON.stringify(notifPrefs));
+      }
+      toast.success("Pengaturan disimpan");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Gagal menyimpan pengaturan."
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   const connectWallet = async () => {
@@ -149,11 +167,13 @@ export default function SettingsPage() {
       setWalletConnected(true);
       setWalletAddress(result.address);
       setNetwork(result.network);
-      toast.success("Dompet terhubung (demo)", {
+      toast.success("Dompet terhubung", {
         description: `Jaringan: ${result.network}`,
       });
-    } catch {
-      toast.error("Gagal menghubungkan dompet (demo).");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Gagal menghubungkan dompet."
+      );
     } finally {
       setWalletBusy(false);
     }
@@ -167,7 +187,7 @@ export default function SettingsPage() {
       setWalletAddress(undefined);
       toast.success("Dompet terputus");
     } catch {
-      toast.error("Gagal memutus dompet (demo).");
+      toast.error("Gagal memutus dompet.");
     } finally {
       setWalletBusy(false);
     }
@@ -182,8 +202,7 @@ export default function SettingsPage() {
   return (
     <PageShell
       title="Pengaturan"
-      description="Kelola profil, notifikasi, keamanan, dan koneksi dompet demo."
-      actions={<DemoBadge />}
+      description="Kelola profil, notifikasi, keamanan, dan dompet Solana Anda."
     >
       <div className="mx-auto max-w-3xl space-y-6 animate-fade-in pb-8">
         <Card>
@@ -224,7 +243,7 @@ export default function SettingsPage() {
                 label="Email"
                 type="email"
                 value={profile.email}
-                onChange={(v) => setProfile((p) => ({ ...p, email: v }))}
+                readOnly
               />
               <Field
                 label="Nomor telepon"
@@ -244,7 +263,7 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle>Akun</CardTitle>
             <CardDescription>
-              Identitas akun demo — tidak mengubah backend autentikasi.
+              Identitas login akun Anda.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
@@ -299,7 +318,7 @@ export default function SettingsPage() {
             />
             <PrefSwitch
               label="Pengumuman suara"
-              description="Notifikasi saat pratinjau suara tersedia (demo)."
+              description="Pengumuman pemenang dalam bentuk suara (Bahasa Indonesia)."
               checked={notifPrefs.voiceAnnouncements}
               onCheckedChange={(v) =>
                 setNotifPrefs((p) => ({ ...p, voiceAnnouncements: v }))
@@ -308,7 +327,7 @@ export default function SettingsPage() {
             <Separator />
             <PrefSwitch
               label="Ringkasan email mingguan"
-              description="Laporan singkat aktivitas arisan via email (simulasi)."
+              description="Laporan singkat aktivitas arisan via email (segera hadir)."
               checked={notifPrefs.emailDigest}
               onCheckedChange={(v) =>
                 setNotifPrefs((p) => ({ ...p, emailDigest: v }))
@@ -328,12 +347,6 @@ export default function SettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <PrefSwitch
-              label="Autentikasi dua faktor (demo)"
-              description="Simulasi 2FA — tidak mengaktifkan layanan nyata."
-              checked={twoFactor}
-              onCheckedChange={setTwoFactor}
-            />
             <div className="rounded-lg border border-warning/25 bg-[#fbf3e4] px-3 py-2 text-xs text-[#6b4f14]">
               KOCOK tidak pernah menampilkan kunci privat, seed phrase, atau
               kata sandi dompet di antarmuka ini.
@@ -348,7 +361,7 @@ export default function SettingsPage() {
               Dompet terhubung
             </CardTitle>
             <CardDescription>
-              Koneksi dompet simulasi untuk pengundian on-chain demo.
+              Dompet Solana (Phantom/Solflare) untuk menandatangani setoran dan transaksi program KOCOK.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -416,10 +429,9 @@ export default function SettingsPage() {
                       ) : (
                         <Wallet className="h-4 w-4" />
                       )}
-                      Hubungkan dompet (demo)
+                      Hubungkan dompet
                     </Button>
                   )}
-                  <DemoBadge />
                 </div>
                 <UsdcTopUpPanel
                   defaultDestination={
@@ -468,11 +480,13 @@ function Field({
   value,
   onChange,
   type = "text",
+  readOnly,
 }: {
   label: string;
   value: string;
-  onChange: (v: string) => void;
+  onChange?: (v: string) => void;
   type?: string;
+  readOnly?: boolean;
 }) {
   return (
     <div className="space-y-2">
@@ -481,7 +495,9 @@ function Field({
         id={label}
         type={type}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        readOnly={readOnly}
+        className={readOnly ? "bg-[#F8F8F4] text-muted" : undefined}
+        onChange={(e) => onChange?.(e.target.value)}
       />
     </div>
   );

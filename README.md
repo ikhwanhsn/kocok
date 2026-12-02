@@ -138,7 +138,7 @@ npm run anchor:build   # needs Solana toolchain
 3. Create group (+ on-chain `initialize_group` after deploy)  
 4. Join + deposit USDC via program  
 5. Confirm contribution (RPC-verified)  
-6. Request draw → Switchboard settle → payout  
+6. Start group (on-chain turn-order shuffle) → `settle_draw` → payout  
 7. Skor Arisan updates from confirmed records  
 
 ## Built during Dev3pack (27–29 Nov 2026) vs pre-existing

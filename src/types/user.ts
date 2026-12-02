@@ -11,6 +11,7 @@ export interface User {
   /** Pollar-managed wallet (USDC top-up source); not used for program txs. */
   pollarWalletAddress?: string;
   walletConnected: boolean;
+  profilePublic?: boolean;
 }
 
 export interface UserScoreBreakdown {

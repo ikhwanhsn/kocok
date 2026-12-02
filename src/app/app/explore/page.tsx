@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/dashboard/page-shell";
-import { DemoBadge } from "@/components/shared/demo-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -85,7 +84,7 @@ export default function ExplorePage() {
         });
         if (!cancelled) setItems(data);
       } catch {
-        if (!cancelled) toast.error("Gagal memuat daftar arisan (demo).");
+        if (!cancelled) toast.error("Gagal memuat daftar arisan.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -133,10 +132,8 @@ export default function ExplorePage() {
     <PageShell
       title="Jelajahi Arisan"
       description="Temukan komunitas arisan terbuka di sekitar Anda dan ajukan permintaan bergabung."
-      actions={<DemoBadge />}
     >
       <div className="space-y-6 animate-fade-in">
-        <ExploreDemoBanner />
 
         <ExploreFilters
           search={search}
@@ -207,15 +204,6 @@ export default function ExplorePage() {
   );
 }
 
-function ExploreDemoBanner() {
-  return (
-    <div className="rounded-xl border border-primary/15 bg-mint/40 px-4 py-3 text-sm text-foreground">
-      Pencarian dan permintaan bergabung di halaman ini hanya{" "}
-      <span className="font-semibold text-primary">simulasi demo</span>. Tidak
-      ada pendaftaran nyata ke grup.
-    </div>
-  );
-}
 
 function ExploreFilters({
   search,
