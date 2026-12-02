@@ -2,10 +2,19 @@
 
 Phase 1 (this document set) is complete when the audit report is accepted and docs exist. Implementation proceeds **sequentially**; do not claim Definition of Done until the Devnet workflow in the master prompt §17 works end-to-end.
 
-## Status (2026-03-25)
+## Status (2026-12-02)
 
 | Phase | Status | Notes |
 |-------|--------|-------|
+| 1 Audit + docs | Done | `docs/*` |
+| 2 DB + auth + APIs | Done | Neon Postgres, Prisma migrate, REST under `/api` |
+| 3 Anchor core | Done | `programs/kocok` built and deployed to Devnet (`F8eSDVcr233fHdzkENbfoBpoWPXyeMGvNJd7n86DNY7c`) |
+| 4 Draw/payout | Done (rotation) | On-chain SlotHashes turn-order shuffle + `settle_draw`; Switchboard VRF provider is roadmap |
+| 5 Indexer | Skeleton done | Idempotent `ProcessedEvent` + cron route |
+| 6 Frontend wire | Done | Services swap; auto-login removed; wallet via Phantom/Solflare + Pollar |
+| 7 Tests/build | Done | CI runs typecheck, lint, Vitest (incl. LiteSVM program tests), and `next build` |
+
+-------|--------|-------|
 | 1 Audit + docs | Done | `docs/*` |
 | 2 DB + auth + APIs | Done | Neon Postgres, Prisma migrate, REST under `/api` |
 | 3 Anchor core | Source done | `programs/kocok` — **build blocked** by local Cargo/edition2024 |
