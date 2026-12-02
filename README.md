@@ -6,6 +6,8 @@
 
 Transparent digital arisan for Indonesian communities — Next.js app, PostgreSQL, and a Solana Anchor program (Devnet). Settlement is **USDC-only** (6-decimal base units).
 
+**Live app:** https://kocok.vercel.app (Solana Devnet, test USDC only)
+
 ## Problem
 
 Traditional arisan relies on trust: who holds the cash, who gets paid when, and whether the draw is fair. Disputes are common when organizers manage funds off-books or when winners are chosen opaquely. KOCOK makes contributions, draws, and payouts auditable — so communities can run arisan without “sekadar percaya.”
