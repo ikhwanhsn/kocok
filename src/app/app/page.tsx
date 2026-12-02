@@ -29,6 +29,7 @@ import { useAuthStore } from "@/store/auth-store";
 import { arisanService, paymentService } from "@/services";
 import type { ArisanGroup } from "@/types/arisan";
 import type { Payment } from "@/types/payment";
+import { t } from "@/i18n";
 
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user);
@@ -93,33 +94,33 @@ export default function DashboardPage() {
   return (
     <PageShell
       title={`${getGreeting()}, ${firstName}!`}
-      description="Berikut ringkasan aktivitas arisanmu."
+      description={t("Here's a summary of your arisan activity.", "Berikut ringkasan aktivitas arisanmu.")}
       actions={
         <Button asChild>
-          <Link href="/app/arisan/create">Buat Arisan</Link>
+          <Link href="/app/arisan/create">{t("Create group", "Buat Arisan")}</Link>
         </Button>
       }
     >
       <div className="space-y-6 animate-fade-in">
         {loading ? (
-          <p className="text-sm text-muted">Memuat data...</p>
+          <p className="text-sm text-muted">{t("Loading…", "Memuat data...")}</p>
         ) : null}
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
-            label="Arisan aktif"
+            label={t("Active groups", "Arisan aktif")}
             value={String(active.length)}
             icon={Layers}
-            hint="Sedang berjalan"
+            hint={t("In progress", "Sedang berjalan")}
           />
           <SummaryCard
-            label="Total kontribusi"
+            label={t("Total contributions", "Total kontribusi")}
             value={formatUsdc(totalContribution)}
             icon={CircleDollarSign}
-            hint="Yang sudah dibayar"
+            hint={t("Already paid", "Yang sudah dibayar")}
           />
           <SummaryCard
-            label="Pembayaran mendatang"
+            label={t("Upcoming payments", "Pembayaran mendatang")}
             value={String(upcomingPayments.length)}
             icon={CalendarClock}
             hint={formatUsdc(
@@ -127,30 +128,30 @@ export default function DashboardPage() {
             )}
           />
           <SummaryCard
-            label="Riwayat selesai"
+            label={t("Completed", "Riwayat selesai")}
             value={String(completed.length)}
             icon={Trophy}
-            hint="Grup terselesaikan"
+            hint={t("Groups completed", "Grup terselesaikan")}
           />
         </div>
 
         <div className="grid gap-6 xl:grid-cols-5">
           <Card className="xl:col-span-3">
             <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle>Arisan aktif</CardTitle>
+              <CardTitle>{t("Active groups", "Arisan aktif")}</CardTitle>
               <Link
                 href="/app/arisan"
                 className="text-sm font-medium text-primary hover:underline"
               >
-                Lihat semua
+                {t("View all", "Lihat semua")}
               </Link>
             </CardHeader>
             <CardContent className="space-y-3">
               {active.length === 0 ? (
                 <p className="text-sm text-muted">
-                  Belum ada arisan aktif.{" "}
+                  {t("No active groups yet.", "Belum ada arisan aktif.")}{" "}
                   <Link href="/app/arisan/create" className="text-primary underline">
-                    Buat arisan
+                    {t("Create one", "Buat arisan")}
                   </Link>
                 </p>
               ) : (
@@ -183,7 +184,7 @@ export default function DashboardPage() {
                       </div>
                       <div className="mt-3">
                         <div className="mb-1.5 flex justify-between text-xs text-muted">
-                          <span>Pembayaran periode {group.currentPeriod}</span>
+                          <span>{t(`Round ${group.currentPeriod} payments`, `Pembayaran periode ${group.currentPeriod}`)}</span>
                           <span>
                             {group.paidMembersThisPeriod}/{group.memberCount}
                           </span>
@@ -199,7 +200,7 @@ export default function DashboardPage() {
 
           <Card className="xl:col-span-2">
             <CardHeader>
-              <CardTitle>Pengundian berikutnya</CardTitle>
+              <CardTitle>{t("Next draw", "Pengundian berikutnya")}</CardTitle>
             </CardHeader>
             <CardContent>
               {nextDraw ? (
@@ -209,20 +210,23 @@ export default function DashboardPage() {
                     {formatDateShort(nextDraw.nextDrawDate)}
                   </p>
                   <p className="mt-2 text-sm text-muted">
-                    Pool: {formatUsdc(nextDraw.totalCollected)}
+                    {t("Pool", "Dana")}: {formatUsdc(nextDraw.totalCollected)}
                   </p>
                   <p className="mt-1 text-sm text-muted">
-                    Periode {nextDraw.currentPeriod} dari {nextDraw.totalPeriods}
+                    {t(
+                      `Round ${nextDraw.currentPeriod} of ${nextDraw.totalPeriods}`,
+                      `Periode ${nextDraw.currentPeriod} dari ${nextDraw.totalPeriods}`
+                    )}
                   </p>
                   <Button asChild className="mt-4 w-full" variant="secondary">
                     <Link href={`/app/arisan/${nextDraw.id}/draw`}>
-                      Siapkan pengundian
+                      {t("Prepare draw", "Siapkan pengundian")}
                       <ArrowRight />
                     </Link>
                   </Button>
                 </div>
               ) : (
-                <p className="text-sm text-muted">Tidak ada undian terjadwal.</p>
+                <p className="text-sm text-muted">{t("No draws scheduled.", "Tidak ada undian terjadwal.")}</p>
               )}
             </CardContent>
           </Card>
@@ -231,11 +235,11 @@ export default function DashboardPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle>Kinerja kontribusi</CardTitle>
+              <CardTitle>{t("Contribution trend", "Kinerja kontribusi")}</CardTitle>
             </CardHeader>
             <CardContent className="h-64">
               {chartData.length === 0 ? (
-                <p className="text-sm text-muted">Belum ada data kontribusi.</p>
+                <p className="text-sm text-muted">{t("No contribution data yet.", "Belum ada data kontribusi.")}</p>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={chartData}>
@@ -253,7 +257,7 @@ export default function DashboardPage() {
                       tickLine={false}
                     />
                     <YAxis
-                      tickFormatter={(v) => `${v / 1000}rb`}
+                      tickFormatter={(v) => `${Number(v) / 1_000_000}`}
                       tick={{ fill: "#77847C", fontSize: 12 }}
                       axisLine={false}
                       tickLine={false}
@@ -269,6 +273,7 @@ export default function DashboardPage() {
                     <Area
                       type="monotone"
                       dataKey="kontribusi"
+                      name={t("Contributions", "Kontribusi")}
                       stroke="#145C43"
                       fill="url(#kontribusi)"
                       strokeWidth={2}
@@ -281,17 +286,17 @@ export default function DashboardPage() {
 
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle>Pembayaran mendatang</CardTitle>
+              <CardTitle>{t("Upcoming payments", "Pembayaran mendatang")}</CardTitle>
               <Link
                 href="/app/payments"
                 className="text-sm font-medium text-primary hover:underline"
               >
-                Semua
+                {t("All", "Semua")}
               </Link>
             </CardHeader>
             <CardContent className="space-y-3">
               {upcomingPayments.length === 0 ? (
-                <p className="text-sm text-muted">Tidak ada pembayaran tertunda.</p>
+                <p className="text-sm text-muted">{t("No pending payments.", "Tidak ada pembayaran tertunda.")}</p>
               ) : (
                 upcomingPayments.map((p) => (
                   <div
@@ -301,7 +306,8 @@ export default function DashboardPage() {
                     <div>
                       <p className="text-sm font-semibold">{p.arisanName}</p>
                       <p className="text-xs text-muted">
-                        Periode {p.period} · jatuh tempo {formatDateShort(p.dueDate)}
+                        {t(`Round ${p.period} · due`, `Periode ${p.period} · jatuh tempo`)}{" "}
+                        {formatDateShort(p.dueDate)}
                       </p>
                     </div>
                     <p className="text-sm font-semibold">
@@ -316,11 +322,11 @@ export default function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Aktivitas terbaru</CardTitle>
+            <CardTitle>{t("Recent activity", "Aktivitas terbaru")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {activities.length === 0 ? (
-              <p className="text-sm text-muted">Belum ada aktivitas.</p>
+              <p className="text-sm text-muted">{t("No activity yet.", "Belum ada aktivitas.")}</p>
             ) : (
               activities.map((a) => (
                 <div

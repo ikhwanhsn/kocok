@@ -21,6 +21,7 @@ import {
 } from "@/lib/solana";
 import { setActiveWalletSigner } from "@/services/blockchain/blockchain.api";
 import { ApiClientError } from "@/lib/api-client";
+import { t } from "@/i18n";
 
 /**
  * Host that services call via `requireProgramSigner` when the active Pollar
@@ -55,7 +56,7 @@ function ExternalWalletDialogHostFallback() {
             ? error.message
             : error instanceof Error
               ? error.message
-              : "Gagal menghubungkan Phantom."
+              : t("Couldn't connect Phantom.", "Gagal menghubungkan Phantom.")
         );
         return null;
       }
@@ -95,7 +96,7 @@ function ExternalWalletDialogHostReady() {
     setBusy(true);
     try {
       const signer = await connectAndLinkPhantom();
-      toast.success("Phantom terhubung dan ditautkan ke akun.");
+      toast.success(t("Phantom connected and linked to your account.", "Phantom terhubung dan ditautkan ke akun."));
       finish(signer);
     } catch (error) {
       toast.error(
@@ -103,7 +104,7 @@ function ExternalWalletDialogHostReady() {
           ? error.message
           : error instanceof Error
             ? error.message
-            : "Gagal menghubungkan Phantom."
+            : t("Couldn't connect Phantom.", "Gagal menghubungkan Phantom.")
       );
       setBusy(false);
     }
@@ -123,12 +124,13 @@ function ExternalWalletDialogHostReady() {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Wallet className="h-5 w-5 text-primary" />
-            Hubungkan Phantom/Solflare untuk transaksi on-chain
+            {t("Connect Phantom/Solflare for on-chain transactions", "Hubungkan Phantom/Solflare untuk transaksi on-chain")}
           </DialogTitle>
           <DialogDescription>
-            Dompet Pollar managed (Google/email) hanya untuk top-up USDC
-            bersponsor. Transaksi program KOCOK membutuhkan Phantom/Solflare —
-            sesi Google Pollar tetap aktif untuk top-up.
+            {t(
+              "The managed Pollar wallet (Google/email) is only for sponsored USDC top-ups. KOCOK program transactions need Phantom/Solflare — your Google Pollar session stays active for top-ups.",
+              "Dompet Pollar managed (Google/email) hanya untuk top-up USDC bersponsor. Transaksi program KOCOK membutuhkan Phantom/Solflare — sesi Google Pollar tetap aktif untuk top-up."
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:flex-col sm:space-x-0">
@@ -143,7 +145,7 @@ function ExternalWalletDialogHostReady() {
             ) : (
               <Wallet className="h-4 w-4" />
             )}
-            Hubungkan Phantom/Solflare
+            {t("Connect Phantom/Solflare", "Hubungkan Phantom/Solflare")}
           </Button>
           <Button
             type="button"
@@ -152,7 +154,7 @@ function ExternalWalletDialogHostReady() {
             disabled={busy}
             className="w-full"
           >
-            Batal
+            {t("Cancel", "Batal")}
           </Button>
         </DialogFooter>
       </DialogContent>

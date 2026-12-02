@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { apiFetch } from "@/lib/api-client";
 import { useAuthStore } from "@/store/auth-store";
+import { t } from "@/i18n";
 
 type ScorePayload = {
   overall: number;
@@ -29,6 +30,13 @@ type ScorePayload = {
 };
 
 type HistoryPoint = { month: string; score: number };
+
+const getBreakdownLabels = () => ({
+  punctuality: t("Punctuality", "Ketepatan waktu"),
+  consistency: t("Consistency", "Konsistensi"),
+  completion: t("Completion", "Penyelesaian"),
+  historyLength: t("History length", "Lama riwayat"),
+});
 
 export default function ScorePage() {
   const user = useAuthStore((s) => s.user);
@@ -70,22 +78,24 @@ export default function ScorePage() {
 
   return (
     <PageShell
-      title="Riwayat kontribusi yang mencerminkan konsistensi."
-      description="Indikator internal KOCOK berdasarkan perilaku iuran Anda."
+      title={t("A contribution history that reflects consistency.", "Riwayat kontribusi yang mencerminkan konsistensi.")}
+      description={t("KOCOK's internal indicator based on your contribution behavior.", "Indikator internal KOCOK berdasarkan perilaku iuran Anda.")}
     >
       <div className="space-y-6 animate-fade-in">
         <div className="flex items-start gap-3 rounded-xl border border-warning/25 bg-[#fbf3e4] px-4 py-3 text-sm text-[#9a6b1a]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
-            {score?.disclaimer ??
-              "Skor Arisan bukan rating kredit resmi dan tidak menjamin kelayakan kredit."}
+            {t(
+              "Skor Arisan is not an official credit rating and does not guarantee creditworthiness.",
+              "Skor Arisan bukan rating kredit resmi dan tidak menjamin kelayakan kredit."
+            )}
           </p>
         </div>
 
         {loading ? (
-          <p className="text-sm text-muted">Memuat skor...</p>
+          <p className="text-sm text-muted">{t("Loading score…", "Memuat skor...")}</p>
         ) : !score ? (
-          <p className="text-sm text-muted">Belum ada data skor.</p>
+          <p className="text-sm text-muted">{t("No score data yet.", "Belum ada data skor.")}</p>
         ) : (
           <div className="grid gap-6 lg:grid-cols-5">
             <Card className="lg:col-span-2 overflow-hidden border-primary/15">
@@ -103,22 +113,24 @@ export default function ScorePage() {
                 </div>
                 <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-success">
                   <TrendingUp className="h-3.5 w-3.5" />
-                  {score.completedContributions} kontribusi terverifikasi ·{" "}
-                  {score.missedContributions} terlewat
+                  {t(
+                    `${score.completedContributions} verified contributions · ${score.missedContributions} missed`,
+                    `${score.completedContributions} kontribusi terverifikasi · ${score.missedContributions} terlewat`
+                  )}
                 </p>
               </CardContent>
             </Card>
 
             <Card className="lg:col-span-3">
               <CardHeader>
-                <CardTitle>Komponen skor</CardTitle>
+                <CardTitle>{t("Score breakdown", "Komponen skor")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 {breakdown &&
                   Object.entries(breakdown).map(([key, value]) => (
                     <div key={key}>
                       <div className="mb-1.5 flex justify-between text-sm">
-                        <span className="capitalize text-muted">{key}</span>
+                        <span className="text-muted">{getBreakdownLabels()[key as keyof ReturnType<typeof getBreakdownLabels>] ?? key}</span>
                         <span className="font-semibold">{value}</span>
                       </div>
                       <Progress value={value} className="h-2" />
@@ -131,11 +143,11 @@ export default function ScorePage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Riwayat skor</CardTitle>
+            <CardTitle>{t("Score history", "Riwayat skor")}</CardTitle>
           </CardHeader>
           <CardContent className="h-64">
             {history.length === 0 ? (
-              <p className="text-sm text-muted">Belum ada riwayat skor.</p>
+              <p className="text-sm text-muted">{t("No score history yet.", "Belum ada riwayat skor.")}</p>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={history}>
@@ -146,6 +158,7 @@ export default function ScorePage() {
                   <Area
                     type="monotone"
                     dataKey="score"
+                    name={t("Score", "Skor")}
                     stroke="#145C43"
                     fill="#e6f3ec"
                     strokeWidth={2}

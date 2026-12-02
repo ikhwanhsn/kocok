@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/shared/logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { navItems } from "@/components/dashboard/nav-items";
+import { getNavItems } from "@/components/dashboard/nav-items";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth-store";
+import { t } from "@/i18n";
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -20,7 +21,7 @@ export function Sidebar() {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-        {navItems.map((item) => {
+        {getNavItems().map((item) => {
           const active =
             item.href === "/app"
               ? pathname === "/app"
@@ -51,7 +52,7 @@ export function Sidebar() {
           </Avatar>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{user.name}</p>
-            <p className="truncate text-xs text-muted">Skor {user.skorArisan}</p>
+            <p className="truncate text-xs text-muted">{t("Score", "Skor")} {user.skorArisan}</p>
           </div>
         </div>
       </div>

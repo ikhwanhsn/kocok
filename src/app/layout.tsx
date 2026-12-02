@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+import { LocaleProvider } from "@/i18n/provider";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -9,13 +10,30 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const description =
+  "Run your arisan without blind trust. Every contribution is recorded on-chain and every draw is verifiable — transparent community savings circles, settled in USDC on Solana.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://kocok.vercel.app"
+  ),
   title: {
-    default: "KOCOK — Arisan, Tanpa Perlu Sekadar Percaya",
+    default: "KOCOK — Arisan, without blind trust",
     template: "%s · KOCOK",
   },
-  description:
-    "Kelola arisan bersama dengan lebih transparan. Setiap kontribusi tercatat, setiap pengundian dapat diverifikasi. Transparent community savings, powered by Solana.",
+  description,
+  applicationName: "KOCOK",
+  openGraph: {
+    type: "website",
+    siteName: "KOCOK",
+    title: "KOCOK — Arisan, without blind trust",
+    description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "KOCOK — Arisan, without blind trust",
+    description,
+  },
 };
 
 export default function RootLayout({
@@ -24,11 +42,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="h-full">
+    <html lang="en" className="h-full">
       <body
         className={`${jakarta.variable} min-h-full bg-background font-sans text-foreground antialiased`}
       >
-        {children}
+        <LocaleProvider>{children}</LocaleProvider>
         <Toaster
           position="bottom-center"
           richColors

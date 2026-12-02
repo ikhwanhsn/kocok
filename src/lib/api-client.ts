@@ -1,4 +1,5 @@
 import { LINK_EXTERNAL_WALLET_MESSAGE } from "@/lib/link-external-wallet";
+import { translateServerText } from "@/i18n/server-messages";
 
 export type ApiEnvelope<T> = {
   data: T | null;
@@ -54,7 +55,7 @@ export async function apiFetch<T>(
     }
 
     throw new ApiClientError(
-      message,
+      translateServerText(message),
       json.error?.code ?? "INTERNAL",
       res.status,
       json.error?.details

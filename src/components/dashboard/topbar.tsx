@@ -15,6 +15,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuthStore } from "@/store/auth-store";
 import { toast } from "sonner";
+import { LanguageToggle } from "@/components/shared/language-toggle";
+import { t } from "@/i18n";
 
 export function Topbar({
   title,
@@ -30,7 +32,7 @@ export function Topbar({
 
   const handleLogout = async () => {
     await logout();
-    toast.success("Anda telah keluar.");
+    toast.success(t("You have signed out.", "Anda telah keluar."));
     router.push("/login");
   };
 
@@ -48,7 +50,8 @@ export function Topbar({
       </div>
 
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" asChild aria-label="Notifikasi">
+        <LanguageToggle className="hidden sm:inline-flex" />
+        <Button variant="ghost" size="icon" asChild aria-label={t("Notifications", "Notifikasi")}>
           <Link href="/app/notifications">
             <Bell className="h-5 w-5" />
           </Link>
@@ -74,19 +77,19 @@ export function Topbar({
             <DropdownMenuItem asChild>
               <Link href="/app/settings">
                 <User className="mr-2 h-4 w-4" />
-                Profil
+                {t("Profile", "Profil")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/app/settings">
                 <Settings className="mr-2 h-4 w-4" />
-                Pengaturan
+                {t("Settings", "Pengaturan")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
-              Keluar
+              {t("Sign out", "Keluar")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

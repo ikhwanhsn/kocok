@@ -34,8 +34,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatUsdc } from "@/lib/formatters/usdc";
 import { arisanService } from "@/services";
-import type { ExploreArisan, Frequency } from "@/types/arisan";
+import type { ExploreArisan } from "@/types/arisan";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
+import { categoryLabel, frequencyLabel } from "@/lib/labels";
 
 const CATEGORIES = [
   "Semua",
@@ -52,11 +54,6 @@ const LOCATIONS = [
   "Pedurungan",
 ] as const;
 
-const frequencyLabel: Record<Frequency, string> = {
-  mingguan: "Mingguan",
-  bulanan: "Bulanan",
-  "dua-mingguan": "Dua mingguan",
-};
 
 export default function ExplorePage() {
   const [search, setSearch] = useState("");
@@ -69,8 +66,8 @@ export default function ExplorePage() {
   const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    const t = setTimeout(() => setSearchDebounced(search.trim()), 300);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setSearchDebounced(search.trim()), 300);
+    return () => clearTimeout(timer);
   }, [search]);
 
   useEffect(() => {
@@ -84,7 +81,7 @@ export default function ExplorePage() {
         });
         if (!cancelled) setItems(data);
       } catch {
-        if (!cancelled) toast.error("Gagal memuat daftar arisan.");
+        if (!cancelled) toast.error(t("Couldn't load groups.", "Gagal memuat daftar arisan."));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -101,7 +98,7 @@ export default function ExplorePage() {
       const result = await arisanService.requestJoin(id);
       if (result.success) {
         setPendingIds((prev) => new Set(prev).add(id));
-        toast.success("Berhasil bergabung on-chain", {
+        toast.success(t("Joined on-chain", "Berhasil bergabung on-chain"), {
           description: name,
           action: result.explorerUrl
             ? {
@@ -113,7 +110,7 @@ export default function ExplorePage() {
       }
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Gagal bergabung."
+        error instanceof Error ? error.message : t("Couldn't join.", "Gagal bergabung.")
       );
     } finally {
       setJoiningId(null);
@@ -123,15 +120,15 @@ export default function ExplorePage() {
   const activeFilters = useMemo(() => {
     const chips: string[] = [];
     if (searchDebounced) chips.push(`"${searchDebounced}"`);
-    if (category !== "Semua") chips.push(category);
+    if (category !== "Semua") chips.push(categoryLabel(category));
     if (location !== "Semua") chips.push(location);
     return chips;
   }, [searchDebounced, category, location]);
 
   return (
     <PageShell
-      title="Jelajahi Arisan"
-      description="Temukan komunitas arisan terbuka di sekitar Anda dan ajukan permintaan bergabung."
+      title={t("Explore groups", "Jelajahi Arisan")}
+      description={t("Find open arisan communities near you and join on-chain.", "Temukan komunitas arisan terbuka di sekitar Anda dan ajukan permintaan bergabung.")}
     >
       <div className="space-y-6 animate-fade-in">
 
@@ -146,7 +143,7 @@ export default function ExplorePage() {
 
         {activeFilters.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-muted">Filter aktif:</span>
+            <span className="text-muted">{t("Active filters:", "Filter aktif:")}</span>
             {activeFilters.map((chip) => (
               <Badge
                 key={chip}
@@ -180,9 +177,9 @@ export default function ExplorePage() {
           <EmptyExplore hasFilters={activeFilters.length > 0} />
         ) : (
           <p className="text-sm text-muted">
-            Menampilkan{" "}
+            {t("Showing", "Menampilkan")}{" "}
             <span className="font-semibold text-foreground">{items.length}</span>{" "}
-            grup arisan
+            {t("groups", "grup arisan")}
           </p>
         )}
 
@@ -227,9 +224,9 @@ function ExploreFilters({
         <Input
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Cari nama, deskripsi, atau lokasi..."
+          placeholder={t("Search by name, description, or location…", "Cari nama, deskripsi, atau lokasi...")}
           className="pl-10"
-          aria-label="Cari arisan"
+          aria-label={t("Search groups", "Cari arisan")}
         />
       </div>
 
@@ -238,16 +235,16 @@ function ExploreFilters({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <label className="flex items-center gap-2 text-sm font-medium text-muted">
           <MapPin className="h-4 w-4 text-primary" />
-          Lokasi
+          {t("Location", "Lokasi")}
         </label>
         <Select value={location} onValueChange={onLocationChange}>
-          <SelectTrigger className="w-full sm:max-w-xs" aria-label="Filter lokasi">
-            <SelectValue placeholder="Pilih lokasi" />
+          <SelectTrigger className="w-full sm:max-w-xs" aria-label={t("Filter by location", "Filter lokasi")}>
+            <SelectValue placeholder={t("Choose location", "Pilih lokasi")} />
           </SelectTrigger>
           <SelectContent>
             {LOCATIONS.map((loc) => (
               <SelectItem key={loc} value={loc}>
-                {loc}
+                {loc === "Semua" ? t("All locations", "Semua lokasi") : loc}
               </SelectItem>
             ))}
           </SelectContent>
@@ -273,7 +270,7 @@ function CategoryFilterTabs({
             value={cat}
             className="data-[state=active]:bg-mint data-[state=active]:text-primary"
           >
-            {cat}
+            {categoryLabel(cat)}
           </TabsTrigger>
         ))}
       </TabsList>
@@ -305,7 +302,7 @@ function ExploreGroupCard({
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle className="text-base leading-snug">{group.name}</CardTitle>
               <Badge variant="outline" className="text-[10px] font-medium">
-                {group.category}
+                {categoryLabel(group.category)}
               </Badge>
             </div>
             <CardDescription className="mt-1 line-clamp-2">
@@ -319,14 +316,14 @@ function ExploreGroupCard({
         <div className="grid grid-cols-2 gap-3">
           <StatPill
             icon={Users}
-            label="Anggota"
+            label={t("Members", "Anggota")}
             value={`${group.memberCount}/${group.maxMembers}`}
           />
           <StatPill
             icon={UserPlus}
-            label="Kontribusi"
+            label={t("Contribution", "Kontribusi")}
             value={formatUsdc(group.contributionAmount)}
-            sub={frequencyLabel[group.frequency]}
+            sub={frequencyLabel(group.frequency)}
           />
         </div>
         <p className="flex items-center gap-1.5 text-xs text-muted">
@@ -340,8 +337,8 @@ function ExploreGroupCard({
           )}
         >
           {full
-            ? "Kuota penuh — tidak menerima anggota baru"
-            : `Tersisa ${group.spotsLeft} slot`}
+            ? t("Full — not accepting new members", "Kuota penuh — tidak menerima anggota baru")
+            : t(`${group.spotsLeft} spots left`, `Tersisa ${group.spotsLeft} slot`)}
         </p>
       </CardContent>
       <CardFooter className="border-t border-border pt-4">
@@ -353,16 +350,16 @@ function ExploreGroupCard({
           {joining ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Mengirim...
+              {t("Joining…", "Mengirim...")}
             </>
           ) : pending ? (
-            "Menunggu persetujuan"
+            t("Joined", "Sudah bergabung")
           ) : full ? (
-            "Kuota penuh"
+            t("Group full", "Kuota penuh")
           ) : (
             <>
               <UserPlus className="h-4 w-4" />
-              Ajukan bergabung
+              {t("Join group", "Gabung grup")}
             </>
           )}
         </Button>
@@ -380,7 +377,7 @@ function OrganizerRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-2 rounded-lg bg-[#F8F8F4] px-3 py-2">
-      <span className="text-muted">Penyelenggara</span>
+      <span className="text-muted">{t("Organizer", "Penyelenggara")}</span>
       <span className="flex items-center gap-1.5 font-medium">
         {name}
         {verified ? (
@@ -389,11 +386,11 @@ function OrganizerRow({
             className="gap-0.5 bg-[#e8f6ef] text-success hover:bg-[#e8f6ef]"
           >
             <BadgeCheck className="h-3 w-3" aria-hidden />
-            Terverifikasi
+            {t("Verified", "Terverifikasi")}
           </Badge>
         ) : (
           <Badge variant="outline" className="text-muted">
-            Belum diverifikasi
+            {t("Not verified", "Belum diverifikasi")}
           </Badge>
         )}
       </span>
@@ -430,11 +427,11 @@ function EmptyExplore({ hasFilters }: { hasFilters: boolean }) {
       <div className="mb-4 rounded-xl bg-mint p-3 text-primary">
         <Compass className="h-6 w-6" />
       </div>
-      <h2 className="text-lg font-semibold">Tidak ada hasil</h2>
+      <h2 className="text-lg font-semibold">{t("No results", "Tidak ada hasil")}</h2>
       <p className="mt-2 max-w-sm text-sm text-muted">
         {hasFilters
-          ? "Coba ubah kata kunci, kategori, atau filter lokasi untuk menemukan komunitas lain."
-          : "Belum ada grup arisan publik yang tersedia untuk dijelajahi."}
+          ? t("Try a different keyword, category, or location to find other communities.", "Coba ubah kata kunci, kategori, atau filter lokasi untuk menemukan komunitas lain.")
+          : t("No public arisan groups to explore yet.", "Belum ada grup arisan publik yang tersedia untuk dijelajahi.")}
       </p>
     </div>
   );

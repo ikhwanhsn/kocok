@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { usePollarMounted } from "@/components/providers/pollar-provider";
 import { getClientUsdcMint } from "@/lib/solana";
 import { getActiveWalletSigner } from "@/services/blockchain/blockchain.api";
+import { t } from "@/i18n";
 
 const USDC_DECIMALS = 6;
 
@@ -35,7 +36,7 @@ export function UsdcTopUpPanel({
   if (!mounted) {
     return (
       <p className="text-xs text-muted">
-        Pollar belum siap — top-up USDC memerlukan sesi Pollar managed.
+        {t("Pollar isn't ready — USDC top-ups need a managed Pollar session.", "Pollar belum siap — top-up USDC memerlukan sesi Pollar managed.")}
       </p>
     );
   }
@@ -85,25 +86,25 @@ function UsdcTopUpPanelReady({
 
   const onTopUp = async () => {
     if (!isAuthenticated || !managed?.address) {
-      toast.error("Login Pollar (Google) dulu untuk top-up dari dompet managed.");
+      toast.error(t("Sign in with Pollar (Google) first to top up from the managed wallet.", "Login Pollar (Google) dulu untuk top-up dari dompet managed."));
       return;
     }
     const dest = destination.trim();
     if (dest.length < 32) {
-      toast.error("Masukkan alamat dompet Solana eksternal tujuan.");
+      toast.error(t("Enter the destination external Solana wallet address.", "Masukkan alamat dompet Solana eksternal tujuan."));
       return;
     }
     if (dest === managed.address) {
-      toast.error("Tujuan harus dompet eksternal, bukan dompet Pollar managed.");
+      toast.error(t("The destination must be an external wallet, not the managed Pollar wallet.", "Tujuan harus dompet eksternal, bukan dompet Pollar managed."));
       return;
     }
     const baseUnits = usdcToBaseUnits(amount);
     if (!baseUnits || baseUnits === "0") {
-      toast.error("Jumlah USDC tidak valid.");
+      toast.error(t("Invalid USDC amount.", "Jumlah USDC tidak valid."));
       return;
     }
     if (!mint) {
-      toast.error("NEXT_PUBLIC_USDC_MINT belum dikonfigurasi.");
+      toast.error(t("NEXT_PUBLIC_USDC_MINT is not configured.", "NEXT_PUBLIC_USDC_MINT belum dikonfigurasi."));
       return;
     }
 
@@ -126,7 +127,7 @@ function UsdcTopUpPanelReady({
             });
 
       if (outcome.status === "success" || outcome.status === "pending") {
-        toast.success("Top-up USDC dikirim.", {
+        toast.success(t("USDC top-up sent.", "Top-up USDC dikirim."), {
           description: outcome.hash
             ? `Tx: ${outcome.hash.slice(0, 12)}…`
             : undefined,
@@ -135,14 +136,14 @@ function UsdcTopUpPanelReady({
         toast.error(
           outcome.message ||
             outcome.details ||
-            "Top-up USDC gagal."
+            t("USDC top-up failed.", "Top-up USDC gagal.")
         );
       } else {
-        toast.message("Top-up menunggu konfirmasi.");
+        toast.message(t("Top-up awaiting confirmation.", "Top-up menunggu konfirmasi."));
       }
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Top-up USDC gagal."
+        error instanceof Error ? error.message : t("USDC top-up failed.", "Top-up USDC gagal.")
       );
     } finally {
       setBusy(false);
@@ -154,31 +155,33 @@ function UsdcTopUpPanelReady({
       <div>
         <p className="text-sm font-medium">Top up USDC</p>
         <p className="text-xs text-muted">
-          Kirim USDC dari dompet Pollar managed ke Phantom/Solflare (gas
-          transfer SPL disponsori).
+          {t(
+            "Send USDC from your managed Pollar wallet to Phantom/Solflare (SPL transfer fees are sponsored).",
+            "Kirim USDC dari dompet Pollar managed ke Phantom/Solflare (gas transfer SPL disponsori)."
+          )}
         </p>
       </div>
       {managed?.address ? (
         <p className="font-mono text-[11px] text-muted">
-          Sumber: {managed.address.slice(0, 6)}…{managed.address.slice(-6)}
+          {t("Source", "Sumber")}: {managed.address.slice(0, 6)}…{managed.address.slice(-6)}
         </p>
       ) : (
         <p className="text-xs text-warning">
-          Belum ada sesi Pollar managed — masuk dengan Google (Pollar) dulu.
+          {t("No managed Pollar session — sign in with Google (Pollar) first.", "Belum ada sesi Pollar managed — masuk dengan Google (Pollar) dulu.")}
         </p>
       )}
       <div className="space-y-2">
-        <Label htmlFor="topup-dest">Dompet eksternal tujuan</Label>
+        <Label htmlFor="topup-dest">{t("Destination external wallet", "Dompet eksternal tujuan")}</Label>
         <Input
           id="topup-dest"
           value={destination}
           onChange={(e) => setDestination(e.target.value)}
-          placeholder="Alamat Solana Phantom/Solflare"
+          placeholder={t("Phantom/Solflare Solana address", "Alamat Solana Phantom/Solflare")}
           className="font-mono text-xs"
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="topup-amount">Jumlah USDC</Label>
+        <Label htmlFor="topup-amount">{t("USDC amount", "Jumlah USDC")}</Label>
         <Input
           id="topup-amount"
           inputMode="decimal"

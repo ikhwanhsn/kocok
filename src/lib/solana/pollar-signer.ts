@@ -6,6 +6,7 @@ import {
 import type { PollarClient, WalletInfo } from "@pollar/core";
 import bs58 from "bs58";
 import type { WalletSigner } from "./wallet-signer";
+import { t } from "@/i18n";
 
 export const POLLAR_MANAGED_CANNOT_SIGN_PROGRAM_TX =
   "POLLAR_MANAGED_CANNOT_SIGN_PROGRAM_TX" as const;
@@ -14,7 +15,7 @@ export class PollarManagedCannotSignError extends Error {
   readonly code = POLLAR_MANAGED_CANNOT_SIGN_PROGRAM_TX;
 
   constructor(
-    message = "Dompet Pollar managed tidak dapat menandatangani transaksi program. Hubungkan Phantom/Solflare."
+    message = t("The managed Pollar wallet can't sign program transactions. Connect Phantom/Solflare.", "Dompet Pollar managed tidak dapat menandatangani transaksi program. Hubungkan Phantom/Solflare.")
   ) {
     super(message);
     this.name = "PollarManagedCannotSignError";
@@ -26,7 +27,7 @@ function solanaWallet(client: PollarClient): WalletInfo {
   const sol = wallets.find((w) => w.chain === "SOLANA");
   if (!sol?.address) {
     throw new Error(
-      "Dompet Solana Pollar belum siap. Aktifkan Solana di dashboard Pollar."
+      t("The Pollar Solana wallet isn't ready. Enable Solana in the Pollar dashboard.", "Dompet Solana Pollar belum siap. Aktifkan Solana di dashboard Pollar.")
     );
   }
   return sol;
@@ -115,7 +116,7 @@ export function createPollarWalletSigner(client: PollarClient): WalletSigner {
           throw error;
         }
         const msg =
-          error instanceof Error ? error.message : "Pollar signTransaction gagal";
+          error instanceof Error ? error.message : t("Pollar signTransaction failed", "Pollar signTransaction gagal");
         throw new Error(
           `${msg}. Gunakan Phantom/Solflare (SIWS via Pollar) untuk transaksi program.`
         );
@@ -147,7 +148,7 @@ export function createPollarWalletSigner(client: PollarClient): WalletSigner {
       const accessToken = pollarAccessToken(client);
       if (!accessToken) {
         throw new Error(
-          "Sesi Pollar tidak ditemukan. Login Pollar dulu sebelum menautkan dompet."
+          t("No Pollar session found. Sign in with Pollar before linking a wallet.", "Sesi Pollar tidak ditemukan. Login Pollar dulu sebelum menautkan dompet.")
         );
       }
       const text = new TextDecoder().decode(message);
@@ -167,7 +168,7 @@ export function createPollarWalletSigner(client: PollarClient): WalletSigner {
       if (!res.ok || !payload.data?.signature) {
         throw new Error(
           payload.error?.message ??
-            "Gagal menandatangani pesan dengan Pollar (atur POLLAR_SECRET_KEY)."
+            t("Couldn't sign the message with Pollar (set POLLAR_SECRET_KEY).", "Gagal menandatangani pesan dengan Pollar (atur POLLAR_SECRET_KEY).")
         );
       }
       return new TextEncoder().encode(payload.data.signature);

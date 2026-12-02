@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { apiFetch, ApiClientError } from "@/lib/api-client";
+import { t } from "@/i18n";
+import { translateServerText } from "@/i18n/server-messages";
 
 type BandarResult = {
   query: string;
@@ -27,15 +29,15 @@ export function CekBandarBadge({ query }: { query: string }) {
       });
       setResult(data);
       if (data.risk === "warning") {
-        toast.warning(data.summary);
+        toast.warning(translateServerText(data.summary));
       } else {
-        toast.success(data.summary);
+        toast.success(translateServerText(data.summary));
       }
     } catch (error) {
       toast.error(
         error instanceof ApiClientError
           ? error.message
-          : "Cek Bandar gagal (Firecrawl opsional)."
+          : t("Organizer check failed (Firecrawl is optional).", "Cek Bandar gagal (Firecrawl opsional).")
       );
     } finally {
       setLoading(false);
@@ -56,18 +58,18 @@ export function CekBandarBadge({ query }: { query: string }) {
         ) : (
           <ShieldCheck className="h-3.5 w-3.5" />
         )}
-        Cek Bandar
+        {t("Check organizer", "Cek Bandar")}
       </Button>
       {result?.risk === "warning" && (
         <Badge variant="danger" className="gap-1">
           <AlertTriangle className="h-3 w-3" />
-          Peringatan berita/OJK
+          {t("News/OJK warning", "Peringatan berita/OJK")}
         </Badge>
       )}
       {result?.risk === "clear" && (
         <Badge variant="secondary" className="gap-1">
           <ShieldCheck className="h-3 w-3" />
-          Tidak ada sinyal kuat
+          {t("No strong signals", "Tidak ada sinyal kuat")}
         </Badge>
       )}
     </div>

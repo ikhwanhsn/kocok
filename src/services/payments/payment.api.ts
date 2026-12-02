@@ -9,6 +9,7 @@ import {
 } from "@/lib/solana";
 import type { Payment, PaymentSummary } from "@/types/payment";
 import type { PaymentService } from "./payment.interface";
+import { t } from "@/i18n";
 
 type PaymentsPayload = { payments: Payment[]; summary: PaymentSummary };
 
@@ -36,7 +37,7 @@ export const paymentApiService: PaymentService = {
       resolvedGroupId = listItem?.arisanId;
     }
     if (!resolvedGroupId) {
-      throw new Error("Grup pembayaran tidak ditemukan");
+      throw new Error(t("Payment group not found", "Grup pembayaran tidak ditemukan"));
     }
 
     // Link Phantom/Solflare before prepare so requireWalletUser succeeds.
@@ -55,7 +56,7 @@ export const paymentApiService: PaymentService = {
     });
 
     if (!prepared.onChainGroupAddress) {
-      throw new Error("Grup belum punya alamat on-chain");
+      throw new Error(t("This group has no on-chain address yet", "Grup belum punya alamat on-chain"));
     }
 
     const connection = getClientConnection();

@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Logo } from "@/components/shared/logo";
-import { navItems } from "@/components/dashboard/nav-items";
+import { getNavItems } from "@/components/dashboard/nav-items";
+import { LanguageToggle } from "@/components/shared/language-toggle";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export function MobileNav() {
   const pathname = usePathname();
@@ -17,14 +19,17 @@ export function MobileNav() {
     <>
       <div className="flex h-14 items-center justify-between border-b border-border bg-surface px-4 lg:hidden">
         <Logo href="/app" />
+        <div className="flex items-center gap-2">
+        <LanguageToggle />
         <Button
           variant="outline"
           size="icon"
           onClick={() => setOpen(true)}
-          aria-label="Buka navigasi"
+          aria-label={t("Open navigation", "Buka navigasi")}
         >
           <Menu className="h-5 w-5" />
         </Button>
+        </div>
       </div>
 
       {open && (
@@ -32,7 +37,7 @@ export function MobileNav() {
           <button
             type="button"
             className="absolute inset-0 bg-black/40"
-            aria-label="Tutup overlay"
+            aria-label={t("Close overlay", "Tutup overlay")}
             onClick={() => setOpen(false)}
           />
           <div className="absolute inset-y-0 left-0 flex w-[min(100%,20rem)] flex-col bg-surface shadow-xl">
@@ -42,13 +47,13 @@ export function MobileNav() {
                 variant="ghost"
                 size="icon"
                 onClick={() => setOpen(false)}
-                aria-label="Tutup navigasi"
+                aria-label={t("Close navigation", "Tutup navigasi")}
               >
                 <X className="h-5 w-5" />
               </Button>
             </div>
             <nav className="flex-1 space-y-1 p-3">
-              {navItems.map((item) => {
+              {getNavItems().map((item) => {
                 const active =
                   item.href === "/app"
                     ? pathname === "/app"

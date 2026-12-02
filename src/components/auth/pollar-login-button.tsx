@@ -17,6 +17,7 @@ import { setActiveWalletSigner } from "@/services/blockchain/blockchain.api";
 import { useAuthStore } from "@/store/auth-store";
 import { ApiClientError } from "@/lib/api-client";
 import { usePollarMounted } from "@/components/providers/pollar-provider";
+import { t } from "@/i18n";
 
 function pollarDisplayName(client: PollarClient, fallbackAddress: string) {
   const profile = client.getUserProfile();
@@ -52,18 +53,18 @@ async function waitForSolanaWallet(
       // Pollar dashboard has no Solana chain / wallet provisioning enabled.
       if (!preferExternal && Date.now() - authenticatedAt > 15_000) {
         throw new Error(
-          "Login Pollar berhasil, tapi dompet Solana tidak dibuat. Aktifkan chain Solana & wallet provisioning di dashboard Pollar, atau gunakan opsi lain."
+          t("Pollar sign-in worked, but no Solana wallet was created. Enable the Solana chain & wallet provisioning in the Pollar dashboard, or use another option.", "Login Pollar berhasil, tapi dompet Solana tidak dibuat. Aktifkan chain Solana & wallet provisioning di dashboard Pollar, atau gunakan opsi lain.")
         );
       }
     }
     if (state.step === "error") {
       throw new Error(
-        "Login Pollar gagal. Coba lagi atau gunakan opsi lain."
+        t("Pollar sign-in failed. Try again or use another option.", "Login Pollar gagal. Coba lagi atau gunakan opsi lain.")
       );
     }
     await new Promise((r) => setTimeout(r, 400));
   }
-  throw new Error("Waktu tunggu login Pollar habis.");
+  throw new Error(t("Pollar sign-in timed out.", "Waktu tunggu login Pollar habis."));
 }
 
 /**
@@ -78,11 +79,11 @@ export function PollarLoginButton() {
       <div className="space-y-3">
         <Button type="button" className="w-full" disabled>
           <Sparkles className="h-4 w-4" />
-          Memuat Pollar...
+          {t("Loading Pollar…", "Memuat Pollar...")}
         </Button>
         <Button type="button" variant="outline" className="w-full" disabled>
           <Wallet className="h-4 w-4" />
-          Hubungkan dompet Solana
+          {t("Connect Solana wallet", "Hubungkan dompet Solana")}
         </Button>
       </div>
     );
@@ -124,14 +125,14 @@ function PollarLoginButtonReady() {
     try {
       if (canLink && solana?.custody !== "external" && solanaAddress) {
         await linkSolanaToKocok(solanaAddress);
-        toast.success("Masuk dengan Pollar berhasil.");
+        toast.success(t("Signed in with Pollar.", "Masuk dengan Pollar berhasil."));
         router.push("/app");
         return;
       }
       login({ provider: "google" });
       const wallet = await waitForSolanaWallet(getClient(), false);
       await linkSolanaToKocok(wallet.address);
-      toast.success("Masuk dengan Pollar berhasil.");
+      toast.success(t("Signed in with Pollar.", "Masuk dengan Pollar berhasil."));
       router.push("/app");
     } catch (error) {
       toast.error(
@@ -139,7 +140,7 @@ function PollarLoginButtonReady() {
           ? error.message
           : error instanceof Error
             ? error.message
-            : "Gagal masuk dengan Pollar."
+            : t("Couldn't sign in with Pollar.", "Gagal masuk dengan Pollar.")
       );
     } finally {
       setBusy(null);
@@ -151,7 +152,7 @@ function PollarLoginButtonReady() {
     try {
       if (canLink && solana?.custody === "external" && solanaAddress) {
         await linkSolanaToKocok(solanaAddress);
-        toast.success("Dompet Solana terhubung.");
+        toast.success(t("Solana wallet connected.", "Dompet Solana terhubung."));
         router.push("/app");
         return;
       }
@@ -168,7 +169,7 @@ function PollarLoginButtonReady() {
         login({ provider: preferred.id });
         const wallet = await waitForSolanaWallet(getClient(), true);
         await linkSolanaToKocok(wallet.address);
-        toast.success("Dompet Solana terhubung.");
+        toast.success(t("Solana wallet connected.", "Dompet Solana terhubung."));
         router.push("/app");
         return;
       }
@@ -186,7 +187,7 @@ function PollarLoginButtonReady() {
         name: `Wallet ${signer.publicKey.toBase58().slice(0, 4)}`,
       });
       setUser(user);
-      toast.success("Dompet Solana terhubung.");
+      toast.success(t("Solana wallet connected.", "Dompet Solana terhubung."));
       router.push("/app");
     } catch (error) {
       toast.error(
@@ -194,7 +195,7 @@ function PollarLoginButtonReady() {
           ? error.message
           : error instanceof Error
             ? error.message
-            : "Gagal menghubungkan dompet Solana."
+            : t("Couldn't connect Solana wallet.", "Gagal menghubungkan dompet Solana.")
       );
     } finally {
       setBusy(null);
@@ -215,10 +216,10 @@ function PollarLoginButtonReady() {
           <Sparkles className="h-4 w-4" />
         )}
         {busy === "google"
-          ? "Menunggu Pollar..."
+          ? t("Waiting for Pollar…", "Menunggu Pollar...")
           : canLink && solana?.custody !== "external"
-            ? "Tautkan akun Pollar & masuk"
-            : "Masuk dengan Google (Pollar)"}
+            ? t("Link Pollar account & sign in", "Tautkan akun Pollar & masuk")
+            : t("Continue with Google (Pollar)", "Masuk dengan Google (Pollar)")}
       </Button>
       <Button
         type="button"
@@ -233,10 +234,10 @@ function PollarLoginButtonReady() {
           <Wallet className="h-4 w-4" />
         )}
         {busy === "solana"
-          ? "Menunggu dompet..."
+          ? t("Waiting for wallet…", "Menunggu dompet...")
           : canLink && solana?.custody === "external"
-            ? "Tautkan dompet & masuk"
-            : "Hubungkan dompet Solana"}
+            ? t("Link wallet & sign in", "Tautkan dompet & masuk")
+            : t("Connect Solana wallet", "Hubungkan dompet Solana")}
       </Button>
     </div>
   );
@@ -248,11 +249,11 @@ export function PollarLoginUnavailable() {
     <div className="space-y-3">
       <Button type="button" className="w-full" disabled>
         <Sparkles className="h-4 w-4" />
-        Pollar belum dikonfigurasi
+        {t("Pollar is not configured", "Pollar belum dikonfigurasi")}
       </Button>
       <Button type="button" variant="outline" className="w-full" disabled>
         <Wallet className="h-4 w-4" />
-        Hubungkan dompet Solana
+        {t("Connect Solana wallet", "Hubungkan dompet Solana")}
       </Button>
     </div>
   );

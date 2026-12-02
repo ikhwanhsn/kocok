@@ -9,6 +9,7 @@ import {
   PollarManagedCannotSignError,
 } from "./pollar-signer";
 import type { WalletSigner } from "./wallet-signer";
+import { t } from "@/i18n";
 
 /**
  * Ensure the active signer can sign program txs. If not, open the external
@@ -22,14 +23,14 @@ export async function requireProgramSigner(): Promise<WalletSigner> {
     const prompt = getExternalWalletPrompt();
     if (!prompt) {
       throw new PollarManagedCannotSignError(
-        "Hubungkan Phantom/Solflare untuk transaksi on-chain"
+        t("Connect Phantom/Solflare for on-chain transactions", "Hubungkan Phantom/Solflare untuk transaksi on-chain")
       );
     }
 
     const connected = await prompt();
     if (!isProgramSigner(connected)) {
       throw new PollarManagedCannotSignError(
-        "Hubungkan Phantom/Solflare untuk transaksi on-chain"
+        t("Connect Phantom/Solflare for on-chain transactions", "Hubungkan Phantom/Solflare untuk transaksi on-chain")
       );
     }
     setActiveWalletSigner(connected);

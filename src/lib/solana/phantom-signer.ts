@@ -1,5 +1,6 @@
 import { PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
 import type { WalletSigner } from "./wallet-signer";
+import { t } from "@/i18n";
 
 type PhantomProvider = {
   isPhantom?: boolean;
@@ -31,7 +32,7 @@ export async function createPhantomWalletSigner(): Promise<WalletSigner> {
     canSignProgramTx: true,
     async signTransaction(tx) {
       if (!phantom.signTransaction) {
-        throw new Error("Wallet tidak mendukung signTransaction.");
+        throw new Error(t("This wallet doesn't support signTransaction.", "Wallet tidak mendukung signTransaction."));
       }
       return phantom.signTransaction(tx);
     },
@@ -40,7 +41,7 @@ export async function createPhantomWalletSigner(): Promise<WalletSigner> {
         return phantom.signAllTransactions(txs);
       }
       if (!phantom.signTransaction) {
-        throw new Error("Wallet tidak mendukung signTransaction.");
+        throw new Error(t("This wallet doesn't support signTransaction.", "Wallet tidak mendukung signTransaction."));
       }
       const out = [];
       for (const tx of txs) {

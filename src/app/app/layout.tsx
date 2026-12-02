@@ -7,6 +7,7 @@ import { MobileNav } from "@/components/dashboard/mobile-nav";
 import { PollarProvider } from "@/components/providers/pollar-provider";
 import { ExternalWalletDialogHost } from "@/components/wallet/external-wallet-dialog";
 import { useAuthStore } from "@/store/auth-store";
+import { t } from "@/i18n";
 
 export default function AppLayout({
   children,
@@ -35,14 +36,14 @@ export default function AppLayout({
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-pulse rounded-xl bg-mint" />
-          <p className="text-sm text-muted">Memuat dashboard...</p>
+          <p className="text-sm text-muted">{t("Loading dashboard…", "Memuat dashboard...")}</p>
         </div>
       </div>
     );
   } else if (!user && !demoMode) {
     content = (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <p className="text-sm text-muted">Mengalihkan ke halaman masuk...</p>
+        <p className="text-sm text-muted">{t("Redirecting to sign in…", "Mengalihkan ke halaman masuk...")}</p>
       </div>
     );
   } else {

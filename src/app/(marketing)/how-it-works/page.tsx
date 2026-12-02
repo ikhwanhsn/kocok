@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
 import {
   ArrowRight,
@@ -12,79 +13,92 @@ import {
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/i18n";
 
-export const metadata: Metadata = {
-  title: "Cara Kerja",
-  description:
-    "Pelajari alur KOCOK: dari membuat arisan, mencatat iuran, hingga pengundian yang dapat diverifikasi.",
-};
-
-const phases = [
-  {
-    icon: ClipboardList,
-    title: "Atur arisan",
-    description:
-      "Pengurus menetapkan nama arisan, nilai iuran, jumlah anggota, dan frekuensi pengundian. Semua peserta melihat aturan yang sama sebelum bergabung.",
-  },
-  {
-    icon: Users,
-    title: "Undang & verifikasi anggota",
-    description:
-      "Bagikan tautan undangan. Anggota mendaftar, melengkapi profil, dan diterima oleh pengurus. Daftar peserta tetap terpusat — tidak tersebar di banyak chat.",
-  },
-  {
-    icon: Wallet,
-    title: "Kontribusi tercatat",
-    description:
-      "Setiap setoran USDC dikirim ke vault program dan diverifikasi lewat RPC Solana sebelum masuk ke riwayat periode. Dashboard menampilkan siapa sudah bayar dan total kolektif secara real-time.",
-  },
-  {
-    icon: Shuffle,
-    title: "Jalankan pengundian",
-    description:
-      "Saat syarat periode terpenuhi, pengundian dijalankan. Mekanisme dirancang agar hasil dapat diaudit dan disimpan untuk referensi anggota.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Distribusi & laporan",
-    description:
-      "Pemenang periode dicatat, notifikasi dikirim, dan ringkasan tersedia untuk semua anggota. Pengurus tidak perlu menyusun laporan manual.",
-  },
-];
-
-const roles = [
-  {
-    title: "Pengurus",
-    items: [
-      "Membuat dan mengelola pengaturan arisan",
-      "Menyetujui anggota baru",
-      "Memicu pengundian saat periode siap",
-      "Melihat log aktivitas lengkap",
+function getContent() {
+  return {
+    phases: [
+      {
+        icon: ClipboardList,
+        title: t("Set up the arisan", "Atur arisan"),
+        description: t(
+          "The organizer sets the name, USDC contribution, member cap, and round length. Everyone sees the same rules before joining.",
+          "Pengurus menetapkan nama arisan, nilai iuran USDC, jumlah anggota, dan durasi periode. Semua peserta melihat aturan yang sama sebelum bergabung."
+        ),
+      },
+      {
+        icon: Users,
+        title: t("Invite members", "Undang anggota"),
+        description: t(
+          "Share the invite link. Members join with their Solana wallet and lock a collateral deposit on-chain, so the member list lives in one place — not scattered across chats.",
+          "Bagikan tautan undangan. Anggota bergabung dengan dompet Solana dan mengunci jaminan on-chain, sehingga daftar peserta terpusat — tidak tersebar di banyak chat."
+        ),
+      },
+      {
+        icon: Wallet,
+        title: t("Contributions are recorded", "Kontribusi tercatat"),
+        description: t(
+          "Every USDC deposit goes to the program vault and is verified through Solana RPC before it enters the round history. The dashboard shows who has paid and the collective total in real time.",
+          "Setiap setoran USDC dikirim ke vault program dan diverifikasi lewat RPC Solana sebelum masuk ke riwayat periode. Dashboard menampilkan siapa sudah bayar dan total kolektif secara real-time."
+        ),
+      },
+      {
+        icon: Shuffle,
+        title: t("Run the draw", "Jalankan pengundian"),
+        description: t(
+          "The turn order is shuffled on-chain when the group starts. Each round, the program picks the next eligible member — nobody, including the organizer, can choose the winner.",
+          "Urutan giliran diacak on-chain saat grup dimulai. Setiap periode, program memilih anggota berikutnya yang memenuhi syarat — tidak ada yang bisa memilih pemenang, termasuk pengurus."
+        ),
+      },
+      {
+        icon: BadgeCheck,
+        title: t("Payout & reporting", "Distribusi & laporan"),
+        description: t(
+          "The winner receives the pool straight from the vault, members are notified, and every transaction links to Solana Explorer. No manual reports needed.",
+          "Pemenang menerima dana langsung dari vault, anggota mendapat notifikasi, dan setiap transaksi tertaut ke Solana Explorer. Pengurus tidak perlu menyusun laporan manual."
+        ),
+      },
     ],
-  },
-  {
-    title: "Anggota",
-    items: [
-      "Melihat status iuran sendiri dan kolektif",
-      "Menerima pengingat jadwal",
-      "Mengakses riwayat pengundian",
-      "Berpartisipasi tanpa ketergantungan pada chat",
+    roles: [
+      {
+        key: "organizer",
+        title: t("Organizer", "Pengurus"),
+        items: [
+          t("Create the group and set its rules", "Membuat grup dan menetapkan aturannya"),
+          t("Start the group once members have joined", "Memulai grup setelah anggota bergabung"),
+          t("Close rounds and trigger payouts", "Menutup periode dan memicu pembayaran"),
+          t("See the full activity history", "Melihat riwayat aktivitas lengkap"),
+        ],
+      },
+      {
+        key: "member",
+        title: t("Member", "Anggota"),
+        items: [
+          t("See your own and the group's payment status", "Melihat status iuran sendiri dan kolektif"),
+          t("Get payment reminders", "Menerima pengingat pembayaran"),
+          t("Access the draw history", "Mengakses riwayat pengundian"),
+          t("Take part without relying on chat groups", "Berpartisipasi tanpa ketergantungan pada chat"),
+        ],
+      },
     ],
-  },
-];
+  };
+}
 
 export default function HowItWorksPage() {
+  const { phases, roles } = getContent();
   return (
     <>
       <section className="border-b border-border bg-mint/30">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
-          <p className="text-sm font-semibold text-primary">Cara Kerja</p>
+          <p className="text-sm font-semibold text-primary">{t("How it works", "Cara Kerja")}</p>
           <h1 className="mt-2 max-w-2xl text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-            Dari undangan hingga pengundian — dalam satu alur
+            {t("From invite to draw — in one flow", "Dari undangan hingga pengundian — dalam satu alur")}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-muted leading-relaxed">
-            KOCOK menyatukan aturan, pembayaran, dan pengundian arisan agar
-            setiap anggota bisa memverifikasi fakta — tanpa drama di grup WhatsApp.
+            {t(
+              "KOCOK brings an arisan's rules, payments, and draws together so every member can verify the facts — without WhatsApp group drama.",
+              "KOCOK menyatukan aturan, pembayaran, dan pengundian arisan agar setiap anggota bisa memverifikasi fakta — tanpa drama di grup WhatsApp."
+            )}
           </p>
         </div>
       </section>
@@ -92,11 +106,13 @@ export default function HowItWorksPage() {
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
           <h2 className="text-2xl font-bold text-foreground">
-            Lima fase operasional
+            {t("Five stages", "Lima fase operasional")}
           </h2>
           <p className="mt-2 max-w-xl text-muted">
-            Alur ini berlaku untuk arisan berkala dengan periode tetap — pola
-            yang paling umum di komunitas Indonesia.
+            {t(
+              "This flow applies to recurring arisan with fixed rounds — the most common format in Indonesian communities.",
+              "Alur ini berlaku untuk arisan berkala dengan periode tetap — pola yang paling umum di komunitas Indonesia."
+            )}
           </p>
           <ol className="mt-12 space-y-0">
             {phases.map((phase, index) => (
@@ -132,11 +148,11 @@ export default function HowItWorksPage() {
           <div className="grid gap-10 lg:grid-cols-2">
             {roles.map((role) => (
               <div
-                key={role.title}
+                key={role.key}
                 className="rounded-2xl border border-border bg-background p-8"
               >
                 <div className="flex items-center gap-3">
-                  {role.title === "Pengurus" ? (
+                  {role.key === "organizer" ? (
                     <Handshake className="h-5 w-5 text-primary" />
                   ) : (
                     <Eye className="h-5 w-5 text-primary" />
@@ -160,11 +176,13 @@ export default function HowItWorksPage() {
       <section className="bg-primary">
         <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-16 text-center sm:px-6">
           <h2 className="text-2xl font-bold text-white sm:text-3xl">
-            Mulai arisan pertama Anda
+            {t("Start your first arisan", "Mulai arisan pertama Anda")}
           </h2>
           <p className="mt-3 max-w-md text-white/85">
-            Daftar gratis, buat arisan, dan ajak anggota melihat transparansi
-            dari periode pertama.
+            {t(
+              "Sign up free, create an arisan, and give members transparency from the first round.",
+              "Daftar gratis, buat arisan, dan ajak anggota melihat transparansi dari periode pertama."
+            )}
           </p>
           <Button
             size="lg"
@@ -172,7 +190,7 @@ export default function HowItWorksPage() {
             asChild
           >
             <Link href="/register">
-              Mulai Arisan
+              {t("Start an arisan", "Mulai Arisan")}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>

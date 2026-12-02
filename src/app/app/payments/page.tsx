@@ -28,6 +28,7 @@ import { formatUsdc } from "@/lib/formatters/usdc";
 import { formatDateShort } from "@/lib/formatters/date";
 import { paymentService } from "@/services";
 import type { Payment, PaymentSummary } from "@/types/payment";
+import { t } from "@/i18n";
 
 type PayStep = "detail" | "confirm" | "loading" | "success";
 
@@ -62,7 +63,7 @@ export default function PaymentsPage() {
         setPayments(list);
         setSummary(sum);
       } catch {
-        if (!cancelled) toast.error("Gagal memuat data pembayaran.");
+        if (!cancelled) toast.error(t("Couldn't load payments.", "Gagal memuat data pembayaran."));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -94,7 +95,7 @@ export default function PaymentsPage() {
       setPaidExplorerUrl(paid.explorerUrl ?? null);
       setSelected(paid);
       setPayStep("success");
-      toast.success("Iuran terkonfirmasi on-chain", {
+      toast.success(t("Contribution confirmed on-chain", "Iuran terkonfirmasi on-chain"), {
         action: paid.explorerUrl
           ? {
               label: "Explorer",
@@ -105,7 +106,7 @@ export default function PaymentsPage() {
     } catch (error) {
       setPayStep("confirm");
       toast.error(
-        error instanceof Error ? error.message : "Pembayaran gagal."
+        error instanceof Error ? error.message : t("Payment failed.", "Pembayaran gagal.")
       );
     }
   };
@@ -116,8 +117,8 @@ export default function PaymentsPage() {
 
   return (
     <PageShell
-      title="Pembayaran"
-      description="Bayar iuran on-chain (deposit_contribution) lalu konfirmasi ke server."
+      title={t("Payments", "Pembayaran")}
+      description={t("Pay contributions on-chain, then confirm them with the server.", "Bayar iuran on-chain (deposit_contribution) lalu konfirmasi ke server.")}
     >
       <div className="space-y-6 animate-fade-in">
         {loading ? (
@@ -129,28 +130,28 @@ export default function PaymentsPage() {
             <div className="grid gap-4 sm:grid-cols-3">
               <SummaryCard
                 icon={CheckCircle2}
-                label="Total dibayar"
+                label={t("Total paid", "Total dibayar")}
                 value={formatUsdc(summary?.totalPaid ?? 0)}
                 tone="success"
               />
               <SummaryCard
                 icon={Clock}
-                label="Tertunggak"
+                label={t("Outstanding", "Tertunggak")}
                 value={formatUsdc(summary?.outstanding ?? 0)}
                 tone="warning"
               />
               <SummaryCard
                 icon={Calendar}
-                label="Mendatang"
+                label={t("Upcoming", "Mendatang")}
                 value={formatUsdc(summary?.upcoming ?? 0)}
-                hint={`${summary?.upcomingCount ?? 0} tagihan`}
+                hint={t(`${summary?.upcomingCount ?? 0} bills`, `${summary?.upcomingCount ?? 0} tagihan`)}
                 tone="default"
               />
             </div>
 
             <Card>
               <CardHeader className="flex-row items-center justify-between space-y-0">
-                <CardTitle>Riwayat pembayaran</CardTitle>
+                <CardTitle>{t("Payment history", "Riwayat pembayaran")}</CardTitle>
                 <BadgeInline count={payments.length} />
               </CardHeader>
               <CardContent className="p-0">
@@ -158,10 +159,10 @@ export default function PaymentsPage() {
                   <table className="w-full min-w-[640px] text-sm">
                     <thead>
                       <tr className="border-b border-border bg-[#F8F8F4] text-left text-xs text-muted">
-                        <th className="px-4 py-3 font-semibold">Grup arisan</th>
-                        <th className="px-4 py-3 font-semibold">Periode</th>
-                        <th className="px-4 py-3 font-semibold">Jumlah</th>
-                        <th className="px-4 py-3 font-semibold">Tanggal</th>
+                        <th className="px-4 py-3 font-semibold">{t("Group", "Grup arisan")}</th>
+                        <th className="px-4 py-3 font-semibold">{t("Round", "Periode")}</th>
+                        <th className="px-4 py-3 font-semibold">{t("Amount", "Jumlah")}</th>
+                        <th className="px-4 py-3 font-semibold">{t("Date", "Tanggal")}</th>
                         <th className="px-4 py-3 font-semibold">Status</th>
                         <th className="px-4 py-3 font-semibold" />
                       </tr>
@@ -187,7 +188,7 @@ export default function PaymentsPage() {
                               : formatDateShort(p.dueDate)}
                             {p.status !== "paid" && (
                               <span className="block text-[11px]">
-                                jatuh tempo
+                                {t("due", "jatuh tempo")}
                               </span>
                             )}
                           </td>
@@ -225,30 +226,30 @@ export default function PaymentsPage() {
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                   <Receipt className="h-5 w-5 text-primary" />
-                  Detail pembayaran
+                  {t("Payment details", "Detail pembayaran")}
                 </DialogTitle>
                 <DialogDescription>{selected.arisanName}</DialogDescription>
               </DialogHeader>
               <dl className="space-y-3 text-sm">
-                <DetailRow label="Periode" value={String(selected.period)} />
+                <DetailRow label={t("Round", "Periode")} value={String(selected.period)} />
                 <DetailRow
-                  label="Jumlah"
+                  label={t("Amount", "Jumlah")}
                   value={formatUsdc(selected.amount)}
                   bold
                 />
                 <DetailRow
-                  label="Jatuh tempo"
+                  label={t("Due date", "Jatuh tempo")}
                   value={formatDateShort(selected.dueDate)}
                 />
                 {selected.paidDate && (
                   <DetailRow
-                    label="Dibayar"
+                    label={t("Paid", "Dibayar")}
                     value={formatDateShort(selected.paidDate)}
                   />
                 )}
                 {selected.reference && (
                   <DetailRow
-                    label="Referensi"
+                    label={t("Reference", "Referensi")}
                     value={selected.reference}
                     mono
                   />
@@ -265,7 +266,7 @@ export default function PaymentsPage() {
                     className="w-full sm:w-auto"
                     onClick={() => setPayStep("confirm")}
                   >
-                    Bayar sekarang
+                    {t("Pay now", "Bayar sekarang")}
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 )}
@@ -276,24 +277,24 @@ export default function PaymentsPage() {
           {selected && payStep === "confirm" && (
             <>
               <DialogHeader>
-                <DialogTitle>Konfirmasi pembayaran</DialogTitle>
+                <DialogTitle>{t("Confirm payment", "Konfirmasi pembayaran")}</DialogTitle>
                 <DialogDescription>
-                  Dompet akan menandatangani deposit_contribution on-chain.
+                  {t("Your wallet will sign the on-chain deposit.", "Dompet akan menandatangani deposit_contribution on-chain.")}
                 </DialogDescription>
               </DialogHeader>
               <div className="rounded-xl border border-border bg-[#F8F8F4] p-4 space-y-2 text-sm">
                 <p className="font-semibold">{selected.arisanName}</p>
-                <p className="text-muted">Periode {selected.period}</p>
+                <p className="text-muted">{t("Round", "Periode")} {selected.period}</p>
                 <p className="text-2xl font-bold text-primary">
                   {formatUsdc(selected.amount)}
                 </p>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setPayStep("detail")}>
-                  Kembali
+                  {t("Back", "Kembali")}
                 </Button>
                 <Button onClick={() => void handlePay()}>
-                  Konfirmasi &amp; bayar
+                  {t("Confirm & pay", "Konfirmasi & bayar")}
                 </Button>
               </DialogFooter>
             </>
@@ -303,7 +304,7 @@ export default function PaymentsPage() {
             <div className="flex flex-col items-center gap-4 py-10">
               <Loader2 className="h-10 w-10 animate-spin text-primary animate-pulse-soft" />
               <p className="text-sm text-muted">
-                Menandatangani &amp; mengirim deposit on-chain...
+                {t("Signing & sending the deposit on-chain…", "Menandatangani & mengirim deposit on-chain...")}
               </p>
             </div>
           )}
@@ -314,9 +315,9 @@ export default function PaymentsPage() {
                 <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#e8f6ef] text-success">
                   <CheckCircle2 className="h-8 w-8" />
                 </div>
-                <DialogTitle>Pembayaran berhasil</DialogTitle>
+                <DialogTitle>{t("Payment successful", "Pembayaran berhasil")}</DialogTitle>
                 <DialogDescription>
-                  Iuran terverifikasi untuk {selected.arisanName}
+                  {t("Contribution verified for", "Iuran terverifikasi untuk")} {selected.arisanName}
                 </DialogDescription>
               </DialogHeader>
               <p className="text-center text-2xl font-bold">
@@ -329,14 +330,14 @@ export default function PaymentsPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Lihat di Explorer
+                    {t("View on Explorer", "Lihat di Explorer")}
                     <ExternalLink className="h-4 w-4" />
                   </a>
                 </Button>
               )}
               <DialogFooter>
                 <Button className="w-full" onClick={closeModal}>
-                  Tutup
+                  {t("Close", "Tutup")}
                 </Button>
               </DialogFooter>
             </>

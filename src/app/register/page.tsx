@@ -9,6 +9,7 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/shared/logo";
 import { DemoBadge } from "@/components/shared/demo-badge";
+import { LanguageToggle } from "@/components/shared/language-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +21,7 @@ import { authService } from "@/services";
 import { ApiClientError } from "@/lib/api-client";
 import { useAuthStore } from "@/store/auth-store";
 import { useGoogleOAuthEnabled } from "@/hooks/use-google-oauth-enabled";
+import { t } from "@/i18n";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -53,13 +55,13 @@ export default function RegisterPage() {
         phone: values.phone,
       });
       setUser(user);
-      toast.success("Akun berhasil dibuat. Selamat datang di KOCOK!");
+      toast.success(t("Account created. Welcome to KOCOK!", "Akun berhasil dibuat. Selamat datang di KOCOK!"));
       router.push("/app");
     } catch (error) {
       toast.error(
         error instanceof ApiClientError
           ? error.message
-          : "Gagal mendaftar. Coba lagi."
+          : t("Couldn't sign up. Please try again.", "Gagal mendaftar. Coba lagi.")
       );
     }
   };
@@ -72,7 +74,7 @@ export default function RegisterPage() {
       toast.error(
         error instanceof ApiClientError
           ? error.message
-          : "Gagal daftar dengan Google."
+          : t("Couldn't sign up with Google.", "Gagal daftar dengan Google.")
       );
       setGoogleLoading(false);
     }
@@ -80,14 +82,17 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <div className="flex justify-end px-4 pt-4 sm:px-6">
+        <LanguageToggle />
+      </div>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
         <div className="mb-8 text-center">
           <Logo className="justify-center" />
           <h1 className="mt-8 text-2xl font-bold tracking-tight">
-            Buat akun KOCOK
+            {t("Create your KOCOK account", "Buat akun KOCOK")}
           </h1>
           <p className="mt-2 text-sm text-muted">
-            Mulai arisan yang lebih transparan dalam hitungan menit.
+            {t("Start a more transparent arisan in minutes.", "Mulai arisan yang lebih transparan dalam hitungan menit.")}
           </p>
         </div>
 
@@ -95,7 +100,7 @@ export default function RegisterPage() {
           {demoMode && (
             <div className="mb-5 flex items-start gap-2 rounded-xl border border-warning/25 bg-[#fbf3e4] px-3.5 py-3 text-xs text-[#9a6b1a]">
               <DemoBadge />
-              <span>Demo mode aktif — data mock lokal.</span>
+              <span>{t("Demo mode on — local mock data.", "Demo mode aktif — data mock lokal.")}</span>
             </div>
           )}
 
@@ -109,7 +114,7 @@ export default function RegisterPage() {
                 disabled={googleLoading || isSubmitting}
               >
                 {googleLoading ? <Loader2 className="animate-spin" /> : <GoogleIcon />}
-                Daftar dengan Google
+                {t("Sign up with Google", "Daftar dengan Google")}
               </Button>
 
               <div className="relative my-6">
@@ -117,7 +122,7 @@ export default function RegisterPage() {
                   <div className="w-full border-t border-border" />
                 </div>
                 <div className="relative flex justify-center text-xs">
-                  <span className="bg-surface px-3 text-muted">atau dengan email</span>
+                  <span className="bg-surface px-3 text-muted">{t("or with email", "atau dengan email")}</span>
                 </div>
               </div>
             </>
@@ -125,7 +130,7 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Nama lengkap</Label>
+              <Label htmlFor="name">{t("Full name", "Nama lengkap")}</Label>
               <Input id="name" placeholder="Nadia Putri" {...register("name")} />
               {errors.name && (
                 <p className="text-xs text-danger">{errors.name.message}</p>
@@ -137,7 +142,7 @@ export default function RegisterPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="nama@email.com"
+                placeholder={t("you@email.com", "nama@email.com")}
                 {...register("email")}
               />
               {errors.email && (
@@ -146,7 +151,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="phone">Nomor HP (opsional)</Label>
+              <Label htmlFor="phone">{t("Phone number (optional)", "Nomor HP (opsional)")}</Label>
               <Input
                 id="phone"
                 type="tel"
@@ -156,20 +161,20 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Kata sandi</Label>
+              <Label htmlFor="password">{t("Password", "Kata sandi")}</Label>
               <div className="relative">
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   className="pr-11"
-                  placeholder="Minimal 6 karakter, huruf & angka"
+                  placeholder={t("At least 6 characters, letters & numbers", "Minimal 6 karakter, huruf & angka")}
                   {...register("password")}
                 />
                 <button
                   type="button"
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-foreground"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  aria-label={showPassword ? t("Hide password", "Sembunyikan kata sandi") : t("Show password", "Tampilkan kata sandi")}
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -184,7 +189,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Konfirmasi kata sandi</Label>
+              <Label htmlFor="confirmPassword">{t("Confirm password", "Konfirmasi kata sandi")}</Label>
               <Input
                 id="confirmPassword"
                 type={showPassword ? "text" : "password"}
@@ -199,15 +204,15 @@ export default function RegisterPage() {
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="animate-spin" />}
-              Buat akun
+              {t("Create account", "Buat akun")}
             </Button>
           </form>
         </div>
 
         <p className="mt-6 text-center text-sm text-muted">
-          Sudah punya akun?{" "}
+          {t("Already have an account?", "Sudah punya akun?")}{" "}
           <Link href="/login" className="font-semibold text-primary hover:underline">
-            Masuk
+            {t("Sign in", "Masuk")}
           </Link>
         </p>
       </div>

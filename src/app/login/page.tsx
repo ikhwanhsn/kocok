@@ -9,6 +9,7 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/shared/logo";
 import { DemoBadge } from "@/components/shared/demo-badge";
+import { LanguageToggle } from "@/components/shared/language-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +22,7 @@ import { authService } from "@/services";
 import { ApiClientError } from "@/lib/api-client";
 import { useAuthStore } from "@/store/auth-store";
 import { useGoogleOAuthEnabled } from "@/hooks/use-google-oauth-enabled";
+import { t } from "@/i18n";
 
 const pollarEnabled = Boolean(
   process.env.NEXT_PUBLIC_POLLAR_PUBLISHABLE_KEY
@@ -50,13 +52,13 @@ export default function LoginPage() {
     try {
       const user = await authService.login(values);
       setUser(user);
-      toast.success("Berhasil masuk. Selamat datang kembali!");
+      toast.success(t("Signed in. Welcome back!", "Berhasil masuk. Selamat datang kembali!"));
       router.push("/app");
     } catch (error) {
       toast.error(
         error instanceof ApiClientError
           ? error.message
-          : "Gagal masuk. Coba lagi."
+          : t("Couldn't sign in. Please try again.", "Gagal masuk. Coba lagi.")
       );
     }
   };
@@ -69,7 +71,7 @@ export default function LoginPage() {
       toast.error(
         error instanceof ApiClientError
           ? error.message
-          : "Gagal masuk dengan Google."
+          : t("Couldn't sign in with Google.", "Gagal masuk dengan Google.")
       );
       setGoogleLoading(false);
     }
@@ -77,14 +79,17 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <div className="flex justify-end px-4 pt-4 sm:px-6">
+        <LanguageToggle />
+      </div>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12">
         <div className="mb-8 text-center">
           <Logo className="justify-center" />
           <h1 className="mt-8 text-2xl font-bold tracking-tight">
-            Masuk ke KOCOK
+            {t("Sign in to KOCOK", "Masuk ke KOCOK")}
           </h1>
           <p className="mt-2 text-sm text-muted">
-            Kelola arisanmu dengan lebih transparan.
+            {t("Run your arisan more transparently.", "Kelola arisanmu dengan lebih transparan.")}
           </p>
         </div>
 
@@ -92,16 +97,17 @@ export default function LoginPage() {
           {demoMode && (
             <div className="mb-5 flex items-start gap-2 rounded-xl border border-warning/25 bg-[#fbf3e4] px-3.5 py-3 text-xs text-[#9a6b1a]">
               <DemoBadge />
-              <span>Demo mode aktif — data mock lokal.</span>
+              <span>{t("Demo mode on — local mock data.", "Demo mode aktif — data mock lokal.")}</span>
             </div>
           )}
 
           <div className="space-y-3">
             {pollarEnabled ? <PollarLoginButton /> : <PollarLoginUnavailable />}
             <p className="text-center text-[11px] text-muted">
-              Google (Pollar) untuk identitas &amp; top-up USDC bersponsor.
-              Dompet Solana eksternal (Phantom/Solflare) untuk transaksi
-              on-chain program.
+              {t(
+                "Google (Pollar) for identity & sponsored USDC top-ups. An external Solana wallet (Phantom/Solflare) for on-chain program transactions.",
+                "Google (Pollar) untuk identitas & top-up USDC bersponsor. Dompet Solana eksternal (Phantom/Solflare) untuk transaksi on-chain program."
+              )}
             </p>
           </div>
 
@@ -112,7 +118,7 @@ export default function LoginPage() {
                   <div className="w-full border-t border-border" />
                 </div>
                 <div className="relative flex justify-center text-xs">
-                  <span className="bg-surface px-3 text-muted">atau</span>
+                  <span className="bg-surface px-3 text-muted">{t("or", "atau")}</span>
                 </div>
               </div>
 
@@ -128,7 +134,7 @@ export default function LoginPage() {
                 ) : (
                   <GoogleIcon />
                 )}
-                Lanjutkan dengan Google (langsung)
+                {t("Continue with Google (direct)", "Lanjutkan dengan Google (langsung)")}
               </Button>
             </>
           )}
@@ -138,7 +144,7 @@ export default function LoginPage() {
               <div className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-surface px-3 text-muted">atau dengan email</span>
+              <span className="bg-surface px-3 text-muted">{t("or with email", "atau dengan email")}</span>
             </div>
           </div>
 
@@ -149,7 +155,7 @@ export default function LoginPage() {
                 id="email"
                 type="email"
                 autoComplete="email"
-                placeholder="nama@email.com"
+                placeholder={t("you@email.com", "nama@email.com")}
                 {...register("email")}
                 aria-invalid={!!errors.email}
               />
@@ -159,7 +165,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Kata sandi</Label>
+              <Label htmlFor="password">{t("Password", "Kata sandi")}</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -174,7 +180,7 @@ export default function LoginPage() {
                   type="button"
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-foreground"
                   onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  aria-label={showPassword ? t("Hide password", "Sembunyikan kata sandi") : t("Show password", "Tampilkan kata sandi")}
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -190,15 +196,15 @@ export default function LoginPage() {
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="animate-spin" />}
-              Masuk
+              {t("Sign in", "Masuk")}
             </Button>
           </form>
         </div>
 
         <p className="mt-6 text-center text-sm text-muted">
-          Belum punya akun?{" "}
+          {t("Don't have an account?", "Belum punya akun?")}{" "}
           <Link href="/register" className="font-semibold text-primary hover:underline">
-            Daftar sekarang
+            {t("Sign up", "Daftar sekarang")}
           </Link>
         </p>
       </div>

@@ -47,6 +47,7 @@ import { arisanService, blockchainService } from "@/services";
 import { useAuthStore } from "@/store/auth-store";
 import type { DrawSession } from "@/types/draw";
 import type { ArisanGroup } from "@/types/arisan";
+import { t } from "@/i18n";
 
 type DrawPhase = "idle" | "preparing" | "shuffling" | "settled" | "paid";
 
@@ -130,7 +131,7 @@ export default function ArisanDrawPage() {
           toast.error(
             error instanceof Error
               ? error.message
-              : "Gagal menyiapkan sesi undian."
+              : t("Couldn't prepare the draw session.", "Gagal menyiapkan sesi undian.")
           );
           setPhase("idle");
         }
@@ -275,7 +276,7 @@ export default function ArisanDrawPage() {
       setLastExplorerUrl(result.explorerUrl);
       setPhase("settled");
       setWinnerModalOpen(true);
-      toast.success("Undian settled on-chain", {
+      toast.success(t("Draw settled on-chain", "Undian settled on-chain"), {
         action: {
           label: "Explorer",
           onClick: () => window.open(result.explorerUrl, "_blank"),
@@ -286,7 +287,7 @@ export default function ArisanDrawPage() {
       stopShuffle();
       setPhase("idle");
       toast.error(
-        error instanceof Error ? error.message : "Gagal mengundi."
+        error instanceof Error ? error.message : t("Draw failed.", "Gagal mengundi.")
       );
     } finally {
       setBusy(false);
@@ -300,7 +301,7 @@ export default function ArisanDrawPage() {
       const result = await blockchainService.payoutWinner(group.id);
       setLastExplorerUrl(result.explorerUrl);
       setPhase("paid");
-      toast.success("Payout pemenang selesai", {
+      toast.success(t("Winner payout complete", "Payout pemenang selesai"), {
         action: {
           label: "Explorer",
           onClick: () => window.open(result.explorerUrl, "_blank"),
@@ -310,7 +311,7 @@ export default function ArisanDrawPage() {
       await refreshGroup();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Gagal mencairkan payout."
+        error instanceof Error ? error.message : t("Payout failed.", "Gagal mencairkan payout.")
       );
     } finally {
       setBusy(false);
@@ -324,7 +325,7 @@ export default function ArisanDrawPage() {
       const result = await arisanService.closeRound(group.id);
       setLastExplorerUrl(result.explorerUrl);
       toast.success(
-        result.completed ? "Arisan selesai" : "Putaran berikutnya dibuka",
+        result.completed ? t("Group completed", "Arisan selesai") : t("Next round opened", "Putaran berikutnya dibuka"),
         {
           action: {
             label: "Explorer",
@@ -338,7 +339,7 @@ export default function ArisanDrawPage() {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Gagal menutup putaran."
+          : t("Couldn't close the round.", "Gagal menutup putaran.")
       );
     } finally {
       setBusy(false);
@@ -347,12 +348,12 @@ export default function ArisanDrawPage() {
 
   if (!group) {
     return (
-      <PageShell title="Pengundian" description="Grup tidak ditemukan.">
+      <PageShell title={t("Draw", "Pengundian")} description={t("Group not found.", "Grup tidak ditemukan.")}>
         <Card>
           <CardContent className="py-10 text-center">
-            <p className="text-muted">Arisan dengan ID ini tidak ada.</p>
+            <p className="text-muted">{t("No group exists with this ID.", "Arisan dengan ID ini tidak ada.")}</p>
             <Button asChild className="mt-4" variant="secondary">
-              <Link href="/app">Kembali ke dashboard</Link>
+              <Link href="/app">{t("Back to dashboard", "Kembali ke dashboard")}</Link>
             </Button>
           </CardContent>
         </Card>
@@ -389,14 +390,14 @@ export default function ArisanDrawPage() {
 
   return (
     <PageShell
-      title="Saatnya menentukan penerima arisan."
-      description="Undian rotasi on-chain — settle, cairkan, lalu lanjut putaran."
+      title={t("Time to pick this round's recipient.", "Saatnya menentukan penerima arisan.")}
+      description={t("On-chain rotation draw — settle, pay out, then move to the next round.", "Undian rotasi on-chain — settle, cairkan, lalu lanjut putaran.")}
       actions={
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" size="sm">
             <Link href={`/app/arisan/${group.id}`}>
               <ArrowLeft className="h-4 w-4" />
-              Detail grup
+              {t("Group details", "Detail grup")}
             </Link>
           </Button>
         </div>
@@ -407,7 +408,7 @@ export default function ArisanDrawPage() {
           <div className="rounded-xl border border-border bg-[#F8F8F4] px-4 py-3 text-sm text-muted">
             On-chain: <span className="font-medium text-foreground">{onChain.status}</span>
             {" · "}
-            round {onChain.currentRound}/{onChain.totalRounds}
+            {t("round", "putaran")} {onChain.currentRound}/{onChain.totalRounds}
             {" · "}
             <span className="font-medium text-foreground">{onChain.roundStatus}</span>
             {lastExplorerUrl && (
@@ -429,32 +430,32 @@ export default function ArisanDrawPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatTile
             icon={Users}
-            label="Peserta layak"
+            label={t("Eligible members", "Peserta layak")}
             value={String(eligibleCount)}
-            hint="Belum pernah menang & memenuhi syarat"
+            hint={t("Haven't won yet & meet the requirements", "Belum pernah menang & memenuhi syarat")}
           />
           <StatTile
             icon={Wallet}
-            label="Pool periode"
+            label={t("Round pool", "Pool periode")}
             value={formatUsdc(session?.poolAmount ?? group.totalCollected)}
-            hint={`Periode ${group.currentPeriod}`}
+            hint={`${t("Round", "Periode")} ${group.currentPeriod}`}
           />
           <StatTile
             icon={Sparkles}
-            label="Jadwal undian"
+            label={t("Draw date", "Jadwal undian")}
             value={formatDateShort(group.nextDrawDate)}
-            hint={`${group.totalPeriods} periode total`}
+            hint={t(`${group.totalPeriods} rounds total`, `${group.totalPeriods} periode total`)}
           />
           <StatTile
             icon={ShieldCheck}
-            label="Status Anda"
-            value={myMember?.eligible ? "Layak" : "Tidak layak"}
+            label={t("Your status", "Status Anda")}
+            value={myMember?.eligible ? t("Eligible", "Layak") : t("Not eligible", "Tidak layak")}
             hint={
               myMember?.hasWon
-                ? "Sudah pernah menang"
+                ? t("Already won", "Sudah pernah menang")
                 : myMember?.paymentStatus === "paid"
-                  ? "Iuran lunas"
-                  : "Periksa iuran"
+                  ? t("Contribution paid", "Iuran lunas")
+                  : t("Check contribution", "Periksa iuran")
             }
           />
         </div>
@@ -479,7 +480,7 @@ export default function ArisanDrawPage() {
             </CardHeader>
             <CardContent className="p-6">
               <div className="mb-4 flex justify-between text-xs text-muted">
-                <span>Progres iuran periode {group.currentPeriod}</span>
+                <span>{t(`Round ${group.currentPeriod} contribution progress`, `Progres iuran periode ${group.currentPeriod}`)}</span>
                 <span>
                   {group.paidMembersThisPeriod}/{group.memberCount}
                 </span>
@@ -496,7 +497,7 @@ export default function ArisanDrawPage() {
                 }`}
               >
                 {phase === "preparing" && (
-                  <MotionDivIdle label="Menyiapkan peserta layak..." />
+                  <MotionDivIdle label={t("Preparing eligible members…", "Menyiapkan peserta layak...")} />
                 )}
                 {phase !== "preparing" && displayed && (
                   <>
@@ -518,16 +519,16 @@ export default function ArisanDrawPage() {
                     </p>
                     <p className="mt-2 text-sm text-muted">
                       {phase === "shuffling"
-                        ? "Mengundi on-chain..."
+                        ? t("Drawing on-chain…", "Mengundi on-chain...")
                         : phase === "settled"
-                          ? "Pemenang settled — siap dicairkan"
+                          ? t("Winner settled — ready for payout", "Pemenang settled — siap dicairkan")
                           : phase === "paid"
-                            ? "Payout selesai"
-                            : "Siap untuk diundi"}
+                            ? t("Payout complete", "Payout selesai")
+                            : t("Ready to draw", "Siap untuk diundi")}
                     </p>
                     {phase === "idle" && predictedWinnerLabel && (
                       <p className="mt-3 text-sm font-medium text-foreground">
-                        Prediksi pemenang:{" "}
+                        {t("Predicted winner", "Prediksi pemenang")}:{" "}
                         <span className="text-primary">
                           {predictedWinnerLabel}
                         </span>
@@ -550,12 +551,12 @@ export default function ArisanDrawPage() {
                   {phase === "shuffling" ? (
                     <>
                       <Loader2 className="animate-spin" />
-                      Mengundi...
+                      {t("Drawing…", "Mengundi...")}
                     </>
                   ) : (
                     <>
                       <Trophy />
-                      Undi
+                      {t("Draw", "Undi")}
                     </>
                   )}
                 </Button>
@@ -571,7 +572,7 @@ export default function ArisanDrawPage() {
                   ) : (
                     <Wallet />
                   )}
-                  Cairkan
+                  {t("Pay out", "Cairkan")}
                 </Button>
                 {isOrganizer && (
                   <Button
@@ -586,7 +587,7 @@ export default function ArisanDrawPage() {
                     ) : (
                       <CheckCircle2 />
                     )}
-                    Putaran berikutnya
+                    {t("Next round", "Putaran berikutnya")}
                   </Button>
                 )}
               </div>
@@ -595,7 +596,7 @@ export default function ArisanDrawPage() {
 
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle className="text-base">Daftar layak undian</CardTitle>
+              <CardTitle className="text-base">{t("Eligible for the draw", "Daftar layak undian")}</CardTitle>
             </CardHeader>
             <CardContent className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
               {(session?.eligibleMembers ?? []).map((m) => (
@@ -701,7 +702,7 @@ function MotionListItem({
         <AvatarFallback className="text-xs">{member.avatar}</AvatarFallback>
       </Avatar>
       <span className="flex-1 text-sm font-medium">{member.name}</span>
-      {winner && <Badge variant="success">Menang</Badge>}
+      {winner && <Badge variant="success">{t("Winner", "Menang")}</Badge>}
     </div>
   );
 }
@@ -718,19 +719,19 @@ function VerificationCard({
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0">
-        <CardTitle className="text-base">Verifikasi pengundian</CardTitle>
+        <CardTitle className="text-base">{t("Draw verification", "Verifikasi pengundian")}</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-3 rounded-xl border border-border bg-[#F8F8F4] p-4 text-sm">
-          <Row label="Penyedia" value={verification.provider} />
+          <Row label={t("Provider", "Penyedia")} value={verification.provider} />
           <Row label="Request ID" value={verification.requestId} mono />
           <Row
-            label="Transaksi"
+            label={t("Transaction", "Transaksi")}
             value={`${verification.txSignature.slice(0, 18)}…`}
             mono
           />
-          <Row label="Penerima" value={winnerName} />
-          <Row label="Grup" value={group.name} />
+          <Row label={t("Recipient", "Penerima")} value={winnerName} />
+          <Row label={t("Group", "Grup")} value={group.name} />
           <Row
             label="Status"
             value={
@@ -742,8 +743,10 @@ function VerificationCard({
         </div>
         <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-mint/30 p-4">
           <p className="text-sm leading-relaxed text-muted">
-            Hasil undian diverifikasi dari event DrawSettled on-chain (rotasi
-            turn_order).
+            {t(
+              "The result is verified from the on-chain DrawSettled event (turn-order rotation).",
+              "Hasil undian diverifikasi dari event DrawSettled on-chain (rotasi turn_order)."
+            )}
           </p>
           <Button asChild variant="outline" className="w-full">
             <a
@@ -751,7 +754,7 @@ function VerificationCard({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Buka di Explorer
+              {t("Open in Explorer", "Buka di Explorer")}
               <ExternalLink className="h-4 w-4" />
             </a>
           </Button>
@@ -814,10 +817,10 @@ function WinnerDialog({
             <Trophy className="h-7 w-7" />
           </div>
           <DialogTitle className="text-xl animate-winner-reveal">
-            Selamat, {winner.name}!
+            {t("Congratulations", "Selamat")}, {winner.name}!
           </DialogTitle>
           <DialogDescription>
-            Penerima arisan {groupName} · periode {period}
+            {t(`${groupName} payout recipient · round ${period}`, `Penerima arisan ${groupName} · periode ${period}`)}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col items-center gap-4 py-2">
@@ -827,8 +830,8 @@ function WinnerDialog({
           {voiceUrl && (
             <p className="text-xs text-muted">
               {voicePlaying
-                ? "Memutar pengumuman suara…"
-                : "Pengumuman suara siap diputar."}
+                ? t("Playing voice announcement…", "Memutar pengumuman suara…")
+                : t("Voice announcement ready to play.", "Pengumuman suara siap diputar.")}
             </p>
           )}
           <p className="text-3xl font-bold text-primary">
@@ -849,7 +852,7 @@ function WinnerDialog({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Lihat di Explorer
+                  {t("View on Explorer", "Lihat di Explorer")}
                 </a>
               </Button>
             </div>

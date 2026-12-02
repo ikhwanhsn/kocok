@@ -18,6 +18,7 @@ import {
   getActiveWalletSigner,
   setActiveWalletSigner,
 } from "./active-signer";
+import { t } from "@/i18n";
 
 export { getActiveWalletSigner, setActiveWalletSigner };
 
@@ -104,7 +105,7 @@ export const blockchainApiService: BlockchainService = {
     }>(`/api/groups/${arisanId}`);
 
     if (!group.onChainGroupAddress) {
-      throw new Error("Grup belum punya alamat on-chain");
+      throw new Error(t("This group has no on-chain address yet", "Grup belum punya alamat on-chain"));
     }
 
     const signer = await requireProgramSigner();
@@ -145,13 +146,13 @@ export const blockchainApiService: BlockchainService = {
     }>(`/api/groups/${arisanId}`);
 
     if (!group.onChainGroupAddress) {
-      throw new Error("Grup belum punya alamat on-chain");
+      throw new Error(t("This group has no on-chain address yet", "Grup belum punya alamat on-chain"));
     }
 
     const onChain = await fetchOnChainArisanGroup(group.onChainGroupAddress);
     const winnerWallet = onChain?.winner;
     if (!winnerWallet || winnerWallet === PublicKey.default.toBase58()) {
-      throw new Error("Pemenang on-chain belum ditetapkan");
+      throw new Error(t("On-chain winner not settled yet", "Pemenang on-chain belum ditetapkan"));
     }
 
     const signer = await requireProgramSigner();

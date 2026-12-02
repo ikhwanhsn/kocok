@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Logo } from "@/components/shared/logo";
+import { t } from "@/i18n";
 
 export function SiteFooter() {
   return (
@@ -8,32 +11,34 @@ export function SiteFooter() {
         <div className="md:col-span-2">
           <Logo />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-            Arisan digital yang lebih transparan. Kontribusi tercatat, pengundian
-            dapat diverifikasi — tanpa perlu sekadar percaya.
+            {t(
+              "Transparent digital arisan. Every contribution is recorded and every draw is verifiable — no blind trust required.",
+              "Arisan digital yang lebih transparan. Kontribusi tercatat, pengundian dapat diverifikasi — tanpa perlu sekadar percaya."
+            )}
           </p>
         </div>
         <div>
-          <h4 className="text-sm font-semibold">Produk</h4>
+          <h4 className="text-sm font-semibold">{t("Product", "Produk")}</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted">
             <li>
               <Link href="/how-it-works" className="hover:text-foreground">
-                Cara Kerja
+                {t("How it works", "Cara Kerja")}
               </Link>
             </li>
             <li>
               <Link href="/security" className="hover:text-foreground">
-                Keamanan
+                {t("Security", "Keamanan")}
               </Link>
             </li>
             <li>
               <Link href="/register" className="hover:text-foreground">
-                Mulai Arisan
+                {t("Start an arisan", "Mulai Arisan")}
               </Link>
             </li>
           </ul>
         </div>
         <div>
-          <h4 className="text-sm font-semibold">Proyek</h4>
+          <h4 className="text-sm font-semibold">{t("Project", "Proyek")}</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted">
             <li>
               <a
@@ -52,7 +57,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Program di Solana Explorer
+                {t("Program on Solana Explorer", "Program di Solana Explorer")}
               </a>
             </li>
             <li>
@@ -62,7 +67,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Laporkan masalah
+                {t("Report an issue", "Laporkan masalah")}
               </a>
             </li>
           </ul>
@@ -70,8 +75,8 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© 2026 KOCOK. Semua hak dilindungi.</p>
-          <p>Berjalan di Solana Devnet · USDC uji coba, tanpa uang sungguhan.</p>
+          <p>{t("© 2026 KOCOK. All rights reserved.", "© 2026 KOCOK. Semua hak dilindungi.")}</p>
+          <p>{t("Running on Solana Devnet · test USDC, no real money.", "Berjalan di Solana Devnet · USDC uji coba, tanpa uang sungguhan.")}</p>
         </div>
       </div>
     </footer>

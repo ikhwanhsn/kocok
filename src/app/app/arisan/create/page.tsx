@@ -43,13 +43,16 @@ import {
   type CreateArisanFormValues,
 } from "@/lib/validations/arisan";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
+import { categoryLabel, frequencyLabel } from "@/lib/labels";
 
-const STEPS = [
-  { id: 1, title: "Info dasar", subtitle: "Nama & anggota" },
-  { id: 2, title: "Iuran", subtitle: "Nominal & jadwal" },
-  { id: 3, title: "Aturan", subtitle: "Undian & syarat" },
-  { id: 4, title: "Konfirmasi", subtitle: "Tinjau data" },
-] as const;
+const getSteps = () =>
+  [
+    { id: 1, title: t("Basics", "Info dasar"), subtitle: t("Name & members", "Nama & anggota") },
+    { id: 2, title: t("Contribution", "Iuran"), subtitle: t("Amount & schedule", "Nominal & jadwal") },
+    { id: 3, title: t("Rules", "Aturan"), subtitle: t("Draw & eligibility", "Undian & syarat") },
+    { id: 4, title: t("Confirm", "Konfirmasi"), subtitle: t("Review", "Tinjau data") },
+  ] as const;
 
 const CATEGORIES = ["Komunitas", "Kampus", "Keluarga", "Profesional"];
 
@@ -114,7 +117,7 @@ export default function CreateArisanPage() {
 
   function goNext() {
     if (!validateCurrentStep()) {
-      toast.error("Lengkapi field yang wajib diisi.");
+      toast.error(t("Please fill in the required fields.", "Lengkapi field yang wajib diisi."));
       return;
     }
     setStep((s) => Math.min(4, s + 1));
@@ -129,7 +132,7 @@ export default function CreateArisanPage() {
     const parsed = createArisanSchema.safeParse(form.getValues());
     if (!parsed.success) {
       applyZodErrors(parsed.error.issues);
-      toast.error("Data belum lengkap. Periksa kembali formulir.");
+      toast.error(t("Some details are missing. Please review the form.", "Data belum lengkap. Periksa kembali formulir."));
       return;
     }
 
@@ -156,7 +159,7 @@ export default function CreateArisanPage() {
       });
 
       if (group.signature && group.explorerUrl) {
-        toast.success("Arisan dibuat & diinisialisasi on-chain", {
+        toast.success(t("Group created & initialized on-chain", "Arisan dibuat & diinisialisasi on-chain"), {
           description: group.name,
           action: {
             label: "Explorer",
@@ -164,43 +167,37 @@ export default function CreateArisanPage() {
           },
         });
       } else {
-        toast.success("Arisan berhasil dibuat!", {
-          description: `${group.name} tersimpan off-chain (program belum dikonfigurasi).`,
+        toast.success(t("Group created!", "Arisan berhasil dibuat!"), {
+          description: t(`${group.name} saved off-chain (program not configured).`, `${group.name} tersimpan off-chain (program belum dikonfigurasi).`),
         });
       }
       router.push(`/app/arisan/${group.id}`);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Gagal membuat arisan. Coba lagi."
+        error instanceof Error ? error.message : t("Couldn't create the group. Please try again.", "Gagal membuat arisan. Coba lagi.")
       );
     } finally {
       setSubmitting(false);
     }
   }
 
-  const frequencyLabel: Record<CreateArisanFormValues["frequency"], string> = {
-    mingguan: "Mingguan",
-    "dua-mingguan": "Dua mingguan",
-    bulanan: "Bulanan",
-  };
-
   return (
     <PageShell
-      title="Buat Arisan"
-      description="Atur grup arisan baru dalam beberapa langkah singkat."
+      title={t("Create group", "Buat Arisan")}
+      description={t("Set up a new arisan group in a few quick steps.", "Atur grup arisan baru dalam beberapa langkah singkat.")}
       actions={
         <Button variant="outline" asChild>
           <Link href="/app/arisan">
             <ArrowLeft />
-            Kembali
+            {t("Back", "Kembali")}
           </Link>
         </Button>
       }
     >
       <div className="mx-auto max-w-3xl space-y-8 animate-fade-in">
-        <nav aria-label="Progres pembuatan arisan">
+        <nav aria-label={t("Group setup progress", "Progres pembuatan arisan")}>
           <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {STEPS.map((s) => {
+            {getSteps().map((s) => {
               const done = step > s.id;
               const active = step === s.id;
               return (
@@ -244,47 +241,47 @@ export default function CreateArisanPage() {
               {step === 4 ? (
                 <>
                   <Sparkles className="h-5 w-5 text-primary" />
-                  Tinjau & konfirmasi
+                  {t("Review & confirm", "Tinjau & konfirmasi")}
                 </>
               ) : (
-                STEPS[step - 1].title
+                getSteps()[step - 1].title
               )}
             </CardTitle>
             <CardDescription>
               {step === 1 &&
-                "Berikan identitas grup agar anggota mudah mengenali arisanmu."}
+                t("Give your group an identity so members can recognize it.", "Berikan identitas grup agar anggota mudah mengenali arisanmu.")}
               {step === 2 &&
-                "Tentukan nominal iuran, frekuensi, dan durasi periode arisan."}
+                t("Set the contribution amount, frequency, and number of rounds.", "Tentukan nominal iuran, frekuensi, dan durasi periode arisan.")}
               {step === 3 &&
-                "Atur metode pengundian dan catatan kelayakan anggota."}
+                t("Set the draw method and member eligibility notes.", "Atur metode pengundian dan catatan kelayakan anggota.")}
               {step === 4 &&
-                "Pastikan semua data sudah benar sebelum grup dipublikasikan."}
+                t("Make sure everything is correct before the group goes live.", "Pastikan semua data sudah benar sebelum grup dipublikasikan.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             {step === 1 && (
               <>
                 <Field
-                  label="Nama arisan"
+                  label={t("Group name", "Nama arisan")}
                   error={form.formState.errors.name?.message}
                 >
                   <Input
                     {...form.register("name")}
-                    placeholder="Contoh: Arisan Ibu RT 05"
+                    placeholder={t("e.g. Neighborhood Savings Circle", "Contoh: Arisan Ibu RT 05")}
                   />
                 </Field>
                 <Field
-                  label="Deskripsi"
+                  label={t("Description", "Deskripsi")}
                   error={form.formState.errors.description?.message}
                 >
                   <Textarea
                     {...form.register("description")}
                     rows={4}
-                    placeholder="Jelaskan tujuan dan komunitas arisan..."
+                    placeholder={t("Describe the group's purpose and community…", "Jelaskan tujuan dan komunitas arisan...")}
                   />
                 </Field>
                 <Field
-                  label="Kategori"
+                  label={t("Category", "Kategori")}
                   error={form.formState.errors.category?.message}
                 >
                   <Select
@@ -294,19 +291,19 @@ export default function CreateArisanPage() {
                     }
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Pilih kategori" />
+                      <SelectValue placeholder={t("Choose a category", "Pilih kategori")} />
                     </SelectTrigger>
                     <SelectContent>
                       {CATEGORIES.map((c) => (
                         <SelectItem key={c} value={c}>
-                          {c}
+                          {categoryLabel(c)}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </Field>
                 <Field
-                  label="Maksimal anggota"
+                  label={t("Max members", "Maksimal anggota")}
                   error={form.formState.errors.maxMembers?.message}
                 >
                   <Input
@@ -322,18 +319,18 @@ export default function CreateArisanPage() {
             {step === 2 && (
               <>
                 <Field
-                  label="Nominal iuran (USDC)"
+                  label={t("Contribution amount (USDC)", "Nominal iuran (USDC)")}
                   error={form.formState.errors.contributionAmountUsdc?.message}
                 >
                   <Input
-                    type="number"
-                    min={10000}
-                    step={1000}
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="25"
                     {...form.register("contributionAmountUsdc")}
                   />
                 </Field>
                 <Field
-                  label="Frekuensi iuran"
+                  label={t("Contribution frequency", "Frekuensi iuran")}
                   error={form.formState.errors.frequency?.message}
                 >
                   <Select
@@ -348,16 +345,16 @@ export default function CreateArisanPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="mingguan">Mingguan</SelectItem>
-                      <SelectItem value="dua-mingguan">Dua mingguan</SelectItem>
-                      <SelectItem value="bulanan">Bulanan</SelectItem>
+                      <SelectItem value="mingguan">{frequencyLabel("mingguan")}</SelectItem>
+                      <SelectItem value="dua-mingguan">{frequencyLabel("dua-mingguan")}</SelectItem>
+                      <SelectItem value="bulanan">{frequencyLabel("bulanan")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </Field>
                 <Field
-                  label="Total periode"
+                  label={t("Total rounds", "Total periode")}
                   error={form.formState.errors.totalPeriods?.message}
-                  hint="Biasanya sama dengan jumlah anggota aktif."
+                  hint={t("Usually equal to the number of active members.", "Biasanya sama dengan jumlah anggota aktif.")}
                 >
                   <Input
                     type="number"
@@ -367,7 +364,7 @@ export default function CreateArisanPage() {
                   />
                 </Field>
                 <Field
-                  label="Tanggal mulai"
+                  label={t("Start date", "Tanggal mulai")}
                   error={form.formState.errors.startDate?.message}
                 >
                   <Input type="date" {...form.register("startDate")} />
@@ -378,7 +375,7 @@ export default function CreateArisanPage() {
             {step === 3 && (
               <>
                 <Field
-                  label="Metode pengundian"
+                  label={t("Draw method", "Metode pengundian")}
                   error={form.formState.errors.drawMethod?.message}
                 >
                   <Select
@@ -393,32 +390,35 @@ export default function CreateArisanPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="random">Acak (fair random)</SelectItem>
-                      <SelectItem value="fixed">Berurutan (urutan tetap)</SelectItem>
+                      <SelectItem value="random">{t("Random (fair)", "Acak (fair random)")}</SelectItem>
+                      <SelectItem value="fixed">{t("Sequential (fixed order)", "Berurutan (urutan tetap)")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </Field>
                 <Field
-                  label="Catatan kelayakan undian"
-                  hint="Opsional — misalnya syarat iuran tepat waktu."
+                  label={t("Draw eligibility notes", "Catatan kelayakan undian")}
+                  hint={t("Optional — e.g. contributions must be on time.", "Opsional — misalnya syarat iuran tepat waktu.")}
                   error={form.formState.errors.eligibilityNotes?.message}
                 >
                   <Textarea
                     {...form.register("eligibilityNotes")}
                     rows={3}
-                    placeholder="Anggota wajib lunas periode berjalan untuk ikut undian."
+                    placeholder={t("Members must be paid up for the current round to be eligible.", "Anggota wajib lunas periode berjalan untuk ikut undian.")}
                   />
                 </Field>
                 <Field
-                  label="Aturan grup"
-                  hint="Satu aturan per baris. Opsional."
+                  label={t("Group rules", "Aturan grup")}
+                  hint={t("One rule per line. Optional.", "Satu aturan per baris. Opsional.")}
                   error={form.formState.errors.rules?.message}
                 >
                   <Textarea
                     {...form.register("rules")}
                     rows={5}
                     placeholder={
-                      "Iuran dibayar sebelum jatuh tempo.\nPengundian dilakukan secara transparan."
+                      t(
+                        "Contributions are paid before the due date.\nDraws are run transparently.",
+                        "Iuran dibayar sebelum jatuh tempo.\nPengundian dilakukan secara transparan."
+                      )
                     }
                   />
                 </Field>
@@ -427,27 +427,27 @@ export default function CreateArisanPage() {
 
             {step === 4 && (
               <div className="space-y-4">
-                <ReviewSection title="Info dasar">
-                  <ReviewRow label="Nama" value={values.name} />
-                  <ReviewRow label="Kategori" value={values.category} />
-                  <ReviewRow label="Anggota maks." value={String(values.maxMembers)} />
-                  <ReviewRow label="Deskripsi" value={values.description} />
+                <ReviewSection title={t("Basics", "Info dasar")}>
+                  <ReviewRow label={t("Name", "Nama")} value={values.name} />
+                  <ReviewRow label={t("Category", "Kategori")} value={categoryLabel(values.category)} />
+                  <ReviewRow label={t("Max members", "Anggota maks.")} value={String(values.maxMembers)} />
+                  <ReviewRow label={t("Description", "Deskripsi")} value={values.description} />
                 </ReviewSection>
-                <ReviewSection title="Iuran & jadwal">
+                <ReviewSection title={t("Contribution & schedule", "Iuran & jadwal")}>
                   <ReviewRow
-                    label="Nominal"
+                    label={t("Amount", "Nominal")}
                     value={(() => { try { const b = parseUsdc(String(values.contributionAmountUsdc || "0")); return `${formatUsdc(b)} (${formatApproxIdr(b)})`; } catch { return "—"; } })()}
                   />
                   <ReviewRow
-                    label="Frekuensi"
-                    value={frequencyLabel[values.frequency]}
+                    label={t("Frequency", "Frekuensi")}
+                    value={frequencyLabel(values.frequency)}
                   />
                   <ReviewRow
-                    label="Periode"
-                    value={`${values.totalPeriods} kali`}
+                    label={t("Rounds", "Periode")}
+                    value={t(`${values.totalPeriods} rounds`, `${values.totalPeriods} kali`)}
                   />
                   <ReviewRow
-                    label="Mulai"
+                    label={t("Start", "Mulai")}
                     value={
                       values.startDate
                         ? formatDateShort(values.startDate)
@@ -455,29 +455,31 @@ export default function CreateArisanPage() {
                     }
                   />
                 </ReviewSection>
-                <ReviewSection title="Undian & aturan">
+                <ReviewSection title={t("Draw & rules", "Undian & aturan")}>
                   <ReviewRow
-                    label="Metode"
+                    label={t("Method", "Metode")}
                     value={
-                      values.drawMethod === "random" ? "Acak" : "Berurutan"
+                      values.drawMethod === "random" ? t("Random", "Acak") : t("Sequential", "Berurutan")
                     }
                   />
                   <ReviewRow
-                    label="Kelayakan"
+                    label={t("Eligibility", "Kelayakan")}
                     value={values.eligibilityNotes || "—"}
                   />
                   <ReviewRow
-                    label="Aturan"
+                    label={t("Rules", "Aturan")}
                     value={
                       values.rules?.trim()
                         ? values.rules.split("\n").filter(Boolean).join(" · ")
-                        : "Aturan default sistem"
+                        : t("System default rules", "Aturan default sistem")
                     }
                   />
                 </ReviewSection>
                 <p className="rounded-xl border border-border bg-mint/40 px-4 py-3 text-sm text-muted">
-                  Dengan membuat arisan, kamu setuju mencatat kontribusi dan
-                  pengundian secara transparan di KOCOK.
+                  {t(
+                    "By creating this arisan, you agree to record contributions and draws transparently on KOCOK.",
+                    "Dengan membuat arisan, kamu setuju mencatat kontribusi dan pengundian secara transparan di KOCOK."
+                  )}
                 </p>
               </div>
             )}
@@ -492,11 +494,11 @@ export default function CreateArisanPage() {
             disabled={step === 1 || submitting}
           >
             <ArrowLeft />
-            Sebelumnya
+            {t("Previous", "Sebelumnya")}
           </Button>
           {step < 4 ? (
             <Button type="button" onClick={goNext}>
-              Lanjut
+              {t("Next", "Lanjut")}
               <ArrowRight />
             </Button>
           ) : (
@@ -504,12 +506,12 @@ export default function CreateArisanPage() {
               {submitting ? (
                 <>
                   <Loader2 className="animate-spin" />
-                  Membuat...
+                  {t("Creating…", "Membuat...")}
                 </>
               ) : (
                 <>
                   <CircleDot />
-                  Konfirmasi & buat arisan
+                  {t("Confirm & create group", "Konfirmasi & buat arisan")}
                 </>
               )}
             </Button>

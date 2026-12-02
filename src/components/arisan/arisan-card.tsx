@@ -7,12 +7,13 @@ import { formatUsdc } from "@/lib/formatters/usdc";
 import { formatDateShort } from "@/lib/formatters/date";
 import { cn } from "@/lib/utils";
 import type { ArisanGroup } from "@/types/arisan";
+import { t } from "@/i18n";
 
-const frequencyLabel: Record<ArisanGroup["frequency"], string> = {
-  mingguan: "minggu",
-  "dua-mingguan": "2 minggu",
-  bulanan: "bulan",
-};
+const getFrequencyLabel = (): Record<ArisanGroup["frequency"], string> => ({
+  mingguan: t("week", "minggu"),
+  "dua-mingguan": t("2 weeks", "2 minggu"),
+  bulanan: t("month", "bulan"),
+});
 
 export function ArisanCard({
   arisan,
@@ -67,15 +68,15 @@ export function ArisanCard({
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                 <span className="inline-flex items-center gap-1">
                   <Users className="h-3.5 w-3.5" />
-                  {arisan.memberCount}/{arisan.maxMembers} anggota
+                  {arisan.memberCount}/{arisan.maxMembers} {t("members", "anggota")}
                 </span>
                 <span>
                   {formatUsdc(arisan.contributionAmount)}/
-                  {frequencyLabel[arisan.frequency]}
+                  {getFrequencyLabel()[arisan.frequency]}
                 </span>
               </p>
               <p className="mt-1 truncate text-xs text-muted">
-                Penyelenggara: {arisan.organizerName}
+                {t("Organizer", "Penyelenggara")}: {arisan.organizerName}
               </p>
             </div>
           </div>
@@ -89,7 +90,7 @@ export function ArisanCard({
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-[#F8F8F4] px-3 py-2">
               <span className="inline-flex items-center gap-1.5 text-xs text-muted">
                 <CalendarClock className="h-3.5 w-3.5 text-primary" />
-                Undian berikutnya
+                {t("Next draw", "Undian berikutnya")}
               </span>
               <span className="text-xs font-semibold">
                 {formatDateShort(arisan.nextDrawDate)}
@@ -98,7 +99,7 @@ export function ArisanCard({
 
             <div>
               <div className="mb-1.5 flex justify-between text-xs text-muted">
-                <span>Pembayaran periode {arisan.currentPeriod || 1}</span>
+                <span>{t(`Round ${arisan.currentPeriod || 1} payments`, `Pembayaran periode ${arisan.currentPeriod || 1}`)}</span>
                 <span>
                   {arisan.paidMembersThisPeriod}/{arisan.memberCount}
                 </span>
@@ -108,9 +109,9 @@ export function ArisanCard({
 
             <div>
               <div className="mb-1.5 flex justify-between text-xs text-muted">
-                <span>Progres arisan</span>
+                <span>{t("Group progress", "Progres arisan")}</span>
                 <span>
-                  {arisan.currentPeriod}/{arisan.totalPeriods} periode
+                  {arisan.currentPeriod}/{arisan.totalPeriods} {t("rounds", "periode")}
                 </span>
               </div>
               <Progress value={periodProgress} className="h-1.5 opacity-80" />

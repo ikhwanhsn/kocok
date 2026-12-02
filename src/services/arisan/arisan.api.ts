@@ -18,6 +18,7 @@ import type {
   ChainActionResult,
   CreateArisanInput,
 } from "./arisan.interface";
+import { t } from "@/i18n";
 
 type CreateResponse = ArisanGroup & {
   groupSeed?: string | null;
@@ -115,7 +116,7 @@ export const arisanApiService: ArisanService = {
   async requestJoin(id: string) {
     const group = await this.getById(id);
     if (!group?.onChainGroupAddress) {
-      throw new Error("Grup belum diinisialisasi on-chain");
+      throw new Error(t("This group hasn't been initialized on-chain", "Grup belum diinisialisasi on-chain"));
     }
 
     const signer = await requireProgramSigner();
@@ -149,7 +150,7 @@ export const arisanApiService: ArisanService = {
   async startGroup(id: string): Promise<ChainActionResult> {
     const group = await this.getById(id);
     if (!group?.onChainGroupAddress) {
-      throw new Error("Grup belum punya alamat on-chain");
+      throw new Error(t("This group has no on-chain address yet", "Grup belum punya alamat on-chain"));
     }
 
     const signer = await requireProgramSigner();
@@ -177,7 +178,7 @@ export const arisanApiService: ArisanService = {
   async closeRound(id: string) {
     const group = await this.getById(id);
     if (!group?.onChainGroupAddress) {
-      throw new Error("Grup belum punya alamat on-chain");
+      throw new Error(t("This group has no on-chain address yet", "Grup belum punya alamat on-chain"));
     }
 
     const signer = await requireProgramSigner();

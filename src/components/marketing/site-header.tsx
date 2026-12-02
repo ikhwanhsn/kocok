@@ -6,14 +6,17 @@ import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
+import { LanguageToggle } from "@/components/shared/language-toggle";
 
-const links = [
-  { href: "/how-it-works", label: "Cara Kerja" },
-  { href: "/security", label: "Keamanan" },
+const getLinks = () => [
+  { href: "/how-it-works", label: t("How it works", "Cara Kerja") },
+  { href: "/security", label: t("Security", "Keamanan") },
 ];
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const links = getLinks();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-[#F8F8F4]/90 backdrop-blur-md">
@@ -31,21 +34,25 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
+          <LanguageToggle />
           <Button variant="ghost" asChild>
-            <Link href="/login">Masuk</Link>
+            <Link href="/login">{t("Log in", "Masuk")}</Link>
           </Button>
           <Button asChild>
-            <Link href="/register">Mulai Arisan</Link>
+            <Link href="/register">{t("Start an arisan", "Mulai Arisan")}</Link>
           </Button>
         </div>
+        <div className="flex items-center gap-2 md:hidden">
+        <LanguageToggle />
         <button
           type="button"
           className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface md:hidden"
           onClick={() => setOpen((v) => !v)}
-          aria-label={open ? "Tutup menu" : "Buka menu"}
+          aria-label={open ? t("Close menu", "Tutup menu") : t("Open menu", "Buka menu")}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
+        </div>
       </div>
       <div
         className={cn(
@@ -66,10 +73,10 @@ export function SiteHeader() {
           ))}
           <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
             <Button variant="outline" asChild>
-              <Link href="/login">Masuk</Link>
+              <Link href="/login">{t("Log in", "Masuk")}</Link>
             </Button>
             <Button asChild>
-              <Link href="/register">Mulai Arisan</Link>
+              <Link href="/register">{t("Start an arisan", "Mulai Arisan")}</Link>
             </Button>
           </div>
         </div>

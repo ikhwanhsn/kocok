@@ -17,14 +17,15 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { arisanService } from "@/services";
 import { cn } from "@/lib/utils";
 import type { ArisanGroup } from "@/types/arisan";
+import { t } from "@/i18n";
 
 type StatusFilter = "all" | "active" | "completed" | "pending";
 
-const statusTabs: { value: StatusFilter; label: string }[] = [
-  { value: "all", label: "Semua" },
-  { value: "active", label: "Aktif" },
-  { value: "completed", label: "Selesai" },
-  { value: "pending", label: "Menunggu" },
+const getStatusTabs = (): { value: StatusFilter; label: string }[] => [
+  { value: "all", label: t("All", "Semua") },
+  { value: "active", label: t("Active", "Aktif") },
+  { value: "completed", label: t("Completed", "Selesai") },
+  { value: "pending", label: t("Pending", "Menunggu") },
 ];
 
 export default function MyArisanPage() {
@@ -77,13 +78,13 @@ export default function MyArisanPage() {
 
   return (
     <PageShell
-      title="Arisan Saya"
-      description="Kelola grup arisan yang kamu ikuti atau selenggarakan."
+      title={t("My groups", "Arisan Saya")}
+      description={t("Manage the arisan groups you join or organize.", "Kelola grup arisan yang kamu ikuti atau selenggarakan.")}
       actions={
         <Button asChild>
           <Link href="/app/arisan/create">
             <Plus />
-            Buat Arisan
+            {t("Create group", "Buat Arisan")}
           </Link>
         </Button>
       }
@@ -95,9 +96,9 @@ export default function MyArisanPage() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama, kategori, atau penyelenggara..."
+              placeholder={t("Search by name, category, or organizer…", "Cari nama, kategori, atau penyelenggara...")}
               className="pl-10"
-              aria-label="Cari arisan"
+              aria-label={t("Search groups", "Cari arisan")}
             />
           </div>
           <div className="flex items-center gap-1 rounded-xl border border-border bg-surface p-1">
@@ -107,7 +108,7 @@ export default function MyArisanPage() {
               size="sm"
               onClick={() => setLayout("grid")}
               aria-pressed={layout === "grid"}
-              aria-label="Tampilan grid"
+              aria-label={t("Grid view", "Tampilan grid")}
             >
               <Grid3X3 />
             </Button>
@@ -117,7 +118,7 @@ export default function MyArisanPage() {
               size="sm"
               onClick={() => setLayout("list")}
               aria-pressed={layout === "list"}
-              aria-label="Tampilan daftar"
+              aria-label={t("List view", "Tampilan daftar")}
             >
               <List />
             </Button>
@@ -129,7 +130,7 @@ export default function MyArisanPage() {
           onValueChange={(v) => setStatusFilter(v as StatusFilter)}
         >
           <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0">
-            {statusTabs.map((tab) => (
+            {getStatusTabs().map((tab) => (
               <TabsTrigger
                 key={tab.value}
                 value={tab.value}
@@ -160,19 +161,19 @@ export default function MyArisanPage() {
             </div>
             <h2 className="text-lg font-semibold">
               {items.length === 0
-                ? "Belum ada arisan"
-                : "Tidak ada hasil"}
+                ? t("No groups yet", "Belum ada arisan")
+                : t("No results", "Tidak ada hasil")}
             </h2>
             <p className="mt-2 max-w-sm text-sm text-muted">
               {items.length === 0
-                ? "Buat grup arisan pertama dan undang anggota untuk mulai mengumpulkan iuran secara transparan."
-                : "Coba ubah kata kunci pencarian atau filter status."}
+                ? t("Create your first arisan group and invite members to start collecting contributions transparently.", "Buat grup arisan pertama dan undang anggota untuk mulai mengumpulkan iuran secara transparan.")
+                : t("Try a different search term or status filter.", "Coba ubah kata kunci pencarian atau filter status.")}
             </p>
             {items.length === 0 && (
               <Button asChild className="mt-6">
                 <Link href="/app/arisan/create">
                   <Plus />
-                  Buat Arisan
+                  {t("Create group", "Buat Arisan")}
                 </Link>
               </Button>
             )}

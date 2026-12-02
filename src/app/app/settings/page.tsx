@@ -29,6 +29,7 @@ import { apiFetch } from "@/lib/api-client";
 import type { User } from "@/types/user";
 import { formatDateShort } from "@/lib/formatters/date";
 import { UsdcTopUpPanel } from "@/components/wallet/usdc-topup";
+import { t } from "@/i18n";
 
 type ProfileForm = {
   name: string;
@@ -95,7 +96,7 @@ export default function SettingsPage() {
 
   const saveProfile = async () => {
     if (profile.name.trim().length < 2) {
-      toast.error("Nama minimal 2 karakter.");
+      toast.error(t("Name must be at least 2 characters.", "Nama minimal 2 karakter."));
       return;
     }
     setSaving(true);
@@ -114,10 +115,10 @@ export default function SettingsPage() {
       }
       setProfileDraft(null);
       setProfilePublic(null);
-      toast.success("Pengaturan disimpan");
+      toast.success(t("Settings saved", "Pengaturan disimpan"));
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Gagal menyimpan pengaturan."
+        error instanceof Error ? error.message : t("Couldn't save settings.", "Gagal menyimpan pengaturan.")
       );
     } finally {
       setSaving(false);
@@ -131,12 +132,12 @@ export default function SettingsPage() {
       setWalletConnected(true);
       setWalletAddress(result.address);
       setNetwork(result.network);
-      toast.success("Dompet terhubung", {
-        description: `Jaringan: ${result.network}`,
+      toast.success(t("Wallet connected", "Dompet terhubung"), {
+        description: `${t("Network", "Jaringan")}: ${result.network}`,
       });
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Gagal menghubungkan dompet."
+        error instanceof Error ? error.message : t("Couldn't connect wallet.", "Gagal menghubungkan dompet.")
       );
     } finally {
       setWalletBusy(false);
@@ -149,9 +150,9 @@ export default function SettingsPage() {
       await blockchainService.disconnectWallet();
       setWalletConnected(false);
       setWalletAddress(undefined);
-      toast.success("Dompet terputus");
+      toast.success(t("Wallet disconnected", "Dompet terputus"));
     } catch {
-      toast.error("Gagal memutus dompet.");
+      toast.error(t("Couldn't disconnect wallet.", "Gagal memutus dompet."));
     } finally {
       setWalletBusy(false);
     }
@@ -160,20 +161,20 @@ export default function SettingsPage() {
   const copyAddress = () => {
     if (!walletAddress) return;
     void navigator.clipboard.writeText(walletAddress);
-    toast.success("Alamat disalin");
+    toast.success(t("Address copied", "Alamat disalin"));
   };
 
   return (
     <PageShell
-      title="Pengaturan"
-      description="Kelola profil, keamanan, dan dompet Solana Anda."
+      title={t("Settings", "Pengaturan")}
+      description={t("Manage your profile, security, and Solana wallet.", "Kelola profil, keamanan, dan dompet Solana Anda.")}
     >
       <div className="mx-auto max-w-3xl space-y-6 animate-fade-in pb-8">
         <Card>
           <CardHeader>
-            <CardTitle>Profil pribadi</CardTitle>
+            <CardTitle>{t("Personal profile", "Profil pribadi")}</CardTitle>
             <CardDescription>
-              Informasi yang ditampilkan kepada penyelenggara arisan.
+              {t("Information shown to arisan organizers.", "Informasi yang ditampilkan kepada penyelenggara arisan.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -190,7 +191,7 @@ export default function SettingsPage() {
               <div>
                 <p className="font-semibold">{profile.name}</p>
                 <p className="text-sm text-muted">
-                  Bergabung sejak {formatDateShort(authUser?.joinedAt ?? "")}
+                  {t("Member since", "Bergabung sejak")} {formatDateShort(authUser?.joinedAt ?? "")}
                 </p>
                 <Badge variant="secondary" className="mt-1 bg-mint text-primary">
                   Skor Arisan {authUser?.skorArisan ?? 0}
@@ -199,7 +200,7 @@ export default function SettingsPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
-                label="Nama lengkap"
+                label={t("Full name", "Nama lengkap")}
                 value={profile.name}
                 onChange={(v) => setProfile((p) => ({ ...p, name: v }))}
               />
@@ -210,12 +211,12 @@ export default function SettingsPage() {
                 readOnly
               />
               <Field
-                label="Nomor telepon"
+                label={t("Phone number", "Nomor telepon")}
                 value={profile.phone}
                 onChange={(v) => setProfile((p) => ({ ...p, phone: v }))}
               />
               <Field
-                label="Lokasi"
+                label={t("Location", "Lokasi")}
                 value={profile.location}
                 onChange={(v) => setProfile((p) => ({ ...p, location: v }))}
               />
@@ -225,17 +226,19 @@ export default function SettingsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Akun</CardTitle>
+            <CardTitle>{t("Account", "Akun")}</CardTitle>
             <CardDescription>
-              Identitas login akun Anda.
+              {t("Your sign-in identity.", "Identitas login akun Anda.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
-            <Row label="ID pengguna" value={authUser?.id ?? "—"} mono />
-            <Row label="Email login" value={profile.email} />
+            <Row label={t("User ID", "ID pengguna")} value={authUser?.id ?? "—"} mono />
+            <Row label={t("Sign-in email", "Email login")} value={profile.email} />
             <p className="rounded-lg border border-border bg-[#F8F8F4] px-3 py-2 text-xs text-muted">
-              Untuk mengubah kata sandi di produksi, gunakan alur reset aman.
-              Halaman ini tidak menampilkan atau menyimpan frasa pemulihan.
+              {t(
+                "This page never shows or stores recovery phrases.",
+                "Halaman ini tidak menampilkan atau menyimpan frasa pemulihan."
+              )}
             </p>
           </CardContent>
         </Card>
@@ -244,16 +247,18 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Shield className="h-5 w-5 text-primary" />
-              Keamanan
+              {t("Security", "Keamanan")}
             </CardTitle>
             <CardDescription>
-              Lapisan perlindungan tambahan untuk akun Anda.
+              {t("Extra protection for your account.", "Lapisan perlindungan tambahan untuk akun Anda.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="rounded-lg border border-warning/25 bg-[#fbf3e4] px-3 py-2 text-xs text-[#6b4f14]">
-              KOCOK tidak pernah menampilkan kunci privat, seed phrase, atau
-              kata sandi dompet di antarmuka ini.
+              {t(
+                "KOCOK never shows private keys, seed phrases, or wallet passwords in this interface.",
+                "KOCOK tidak pernah menampilkan kunci privat, seed phrase, atau kata sandi dompet di antarmuka ini."
+              )}
             </div>
           </CardContent>
         </Card>
@@ -262,10 +267,10 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Wallet className="h-5 w-5 text-primary" />
-              Dompet terhubung
+              {t("Wallet connected", "Dompet terhubung")}
             </CardTitle>
             <CardDescription>
-              Dompet Solana (Phantom/Solflare) untuk menandatangani setoran dan transaksi program KOCOK.
+              {t("Your Solana wallet (Phantom/Solflare) for signing deposits and KOCOK program transactions.", "Dompet Solana (Phantom/Solflare) untuk menandatangani setoran dan transaksi program KOCOK.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -279,22 +284,22 @@ export default function SettingsPage() {
                   <div>
                     <p className="text-xs text-muted">Status</p>
                     <p className="font-semibold">
-                      {walletConnected ? "Terhubung" : "Belum terhubung"}
+                      {walletConnected ? t("Connected", "Terhubung") : t("Not connected", "Belum terhubung")}
                     </p>
                   </div>
                   <Badge
                     variant={walletConnected ? "default" : "outline"}
                     className={walletConnected ? "bg-success" : ""}
                   >
-                    {walletConnected ? "Aktif" : "Nonaktif"}
+                    {walletConnected ? t("Active", "Aktif") : t("Inactive", "Nonaktif")}
                   </Badge>
                 </div>
                 <Row
-                  label="Alamat dompet"
+                  label={t("Wallet address", "Alamat dompet")}
                   value={
                     walletConnected
                       ? truncateAddress(walletAddress)
-                      : "Hubungkan dompet untuk melihat alamat"
+                      : t("Connect a wallet to see its address", "Hubungkan dompet untuk melihat alamat")
                   }
                   mono={walletConnected}
                   action={
@@ -304,14 +309,14 @@ export default function SettingsPage() {
                         variant="ghost"
                         size="sm"
                         onClick={copyAddress}
-                        aria-label="Salin alamat"
+                        aria-label={t("Copy address", "Salin alamat")}
                       >
                         <Copy className="h-4 w-4" />
                       </Button>
                     ) : undefined
                   }
                 />
-                <Row label="Jaringan" value={network} />
+                <Row label={t("Network", "Jaringan")} value={network} />
                 <div className="flex flex-wrap gap-2">
                   {walletConnected ? (
                     <Button
@@ -324,7 +329,7 @@ export default function SettingsPage() {
                       ) : (
                         <Unplug className="h-4 w-4" />
                       )}
-                      Putuskan dompet
+                      {t("Disconnect wallet", "Putuskan dompet")}
                     </Button>
                   ) : (
                     <Button disabled={walletBusy} onClick={() => void connectWallet()}>
@@ -333,7 +338,7 @@ export default function SettingsPage() {
                       ) : (
                         <Wallet className="h-4 w-4" />
                       )}
-                      Hubungkan dompet
+                      {t("Connect wallet", "Hubungkan dompet")}
                     </Button>
                   )}
                 </div>
@@ -349,15 +354,15 @@ export default function SettingsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Privasi</CardTitle>
+            <CardTitle>{t("Privacy", "Privasi")}</CardTitle>
             <CardDescription>
-              Kontrol visibilitas profil Anda di komunitas terbuka.
+              {t("Control how visible your profile is in open communities.", "Kontrol visibilitas profil Anda di komunitas terbuka.")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <PrefSwitch
-              label="Profil dapat ditemukan"
-              description="Penyelenggara dapat melihat skor dan lokasi perkiraan Anda."
+              label={t("Discoverable profile", "Profil dapat ditemukan")}
+              description={t("Organizers can see your score and approximate location.", "Penyelenggara dapat melihat skor dan lokasi perkiraan Anda.")}
               checked={profilePublic}
               onCheckedChange={setProfilePublic}
             />
@@ -472,10 +477,10 @@ function SaveBar({
         {saving ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Menyimpan...
+            {t("Saving…", "Menyimpan...")}
           </>
         ) : (
-          "Simpan perubahan"
+          t("Save changes", "Simpan perubahan")
         )}
       </Button>
     </div>
