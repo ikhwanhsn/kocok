@@ -1,0 +1,12 @@
+.env
+.env.local
+.env.*.local
+.next
+node_modules
+target
+test-ledger
+.anchor
+programs
+tests
+coverage
+*.pem
