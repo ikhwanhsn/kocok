@@ -1,6 +1,6 @@
 /**
- * KOCOK brand mark: a ring of members (arisan circle) with one gold dot for
- * the drawn winner, around a geometric "K".
+ * KOCOK brand mark: a geometric "K" whose upper arm is the drawn lot — the
+ * ball that drops out when the arisan tube is shaken ("dikocok").
  */
 export const BRAND = {
   green: "#145C43",
@@ -10,33 +10,24 @@ export const BRAND = {
   ink: "#17231D",
 } as const;
 
-const RING = [
-  [32, 10.5],
-  [53.5, 32],
-  [47.2, 47.2],
-  [32, 53.5],
-  [16.8, 47.2],
-  [10.5, 32],
-  [16.8, 16.8],
-] as const;
-
-export const WINNER_DOT = { cx: 47.2, cy: 16.8, r: 4.6 } as const;
-export const K_PATH = "M25.5 21.5v21M38.5 21.5 28 32l11 10.5";
+/** Geometry on a 64×64 grid. */
+export const MARK = {
+  stem: { x: 16, y: 14, width: 10, height: 36, rx: 2 },
+  leg: "M26 30.5 33 27.2 48.6 50H37.2L26 34.4z",
+  lot: { cx: 40.6, cy: 21, r: 7.6 },
+} as const;
 
 /** Full mark as an SVG string (for ImageResponse / data URLs). */
 export function brandMarkSvg({
-  radius = 16,
+  radius = 15,
   bg = BRAND.green,
   fg = "#FFFFFF",
-}: { radius?: number; bg?: string; fg?: string } = {}) {
-  const dots = RING.map(
-    ([cx, cy]) => `<circle cx="${cx}" cy="${cy}" r="3.2"/>`
-  ).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="${radius}" fill="${bg}"/><g fill="${fg}" fill-opacity="0.42">${dots}</g><circle cx="${WINNER_DOT.cx}" cy="${WINNER_DOT.cy}" r="${WINNER_DOT.r}" fill="${BRAND.gold}"/><path d="${K_PATH}" stroke="${fg}" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  accent = BRAND.gold,
+}: { radius?: number; bg?: string; fg?: string; accent?: string } = {}) {
+  const { stem, leg, lot } = MARK;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="${radius}" fill="${bg}"/><rect x="${stem.x}" y="${stem.y}" width="${stem.width}" height="${stem.height}" rx="${stem.rx}" fill="${fg}"/><path d="${leg}" fill="${fg}"/><circle cx="${lot.cx}" cy="${lot.cy}" r="${lot.r}" fill="${accent}"/></svg>`;
 }
 
 export function brandMarkDataUrl(opts?: Parameters<typeof brandMarkSvg>[0]) {
   return `data:image/svg+xml;base64,${btoa(brandMarkSvg(opts))}`;
 }
-
-export const RING_DOTS = RING;

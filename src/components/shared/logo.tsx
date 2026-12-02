@@ -14,13 +14,13 @@ export function Logo({
   return (
     <Link
       href={href}
-      className={cn("inline-flex items-center gap-2.5", className)}
+      className={cn("inline-flex items-center gap-2", className)}
       aria-label="KOCOK"
     >
       <LogoMark inverted={dark} />
       <span
         className={cn(
-          "text-lg font-extrabold tracking-[-0.02em]",
+          "text-[1.3rem] font-extrabold leading-none tracking-[-0.045em]",
           dark ? "text-white" : "text-foreground"
         )}
       >
